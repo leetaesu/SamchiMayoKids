@@ -353,15 +353,15 @@ h1,h2,h3,.jua{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;letter-
 .dot-pt{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fff;
   border:4px solid var(--sky);font-family:"Jua",sans-serif;font-size:23px;color:var(--sky-d);
   display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:var(--shadow-sm)}
-.dot-pt.done{background:var(--sky);color:#fff}
-.dot-pt.next{border-color:var(--yellow);box-shadow:0 0 0 6px rgba(255,217,61,.6)}
+.dot-pt.done{background:var(--sky);color:#fff;z-index:3;pointer-events:none}
+.dot-pt.next{border-color:var(--yellow);box-shadow:0 0 0 6px rgba(255,217,61,.6);z-index:6}
 .dots-reveal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-size:190px;opacity:0;transition:opacity .6s;pointer-events:none}
 .dots-reveal.show{opacity:1}
 .color-scene{width:min(480px,92vw)}
 .color-scene svg{width:100%;height:auto;display:block}
 .color-scene .region{cursor:pointer;stroke:#8a6d9e;stroke-width:4;stroke-linejoin:round;transition:fill .2s}
-.swatch{width:64px;height:64px;border-radius:50%;border:5px solid #fff;box-shadow:var(--shadow-sm)}
+.swatch{width:64px;height:64px;border-radius:50%;border:5px solid #e9e2f2;box-shadow:var(--shadow-sm)}
 .swatch.sel{transform:scale(1.18);border-color:var(--ink)}
 
 /* praise / complete */
@@ -1484,14 +1484,14 @@ body{position:static;width:100%;height:auto;min-height:100vh;min-height:100dvh;
 .trace-wrap{width:min(460px,92vw)}
 .trace-tools{gap:16px}
 .mem-grid{width:min(580px,94vw);gap:16px}
-.mem-card{min-height:124px}
+.mem-card{min-height:0}
 .sudoku{width:min(470px,94vw);gap:8px;padding:10px}
 .sudoku .cell{min-height:96px}
 .palette{gap:16px}
 .palette button{min-width:86px;min-height:86px}
 .maze{width:min(490px,94vw);gap:6px;padding:12px}
 .dots-wrap{width:min(510px,94vw)}
-.dot-pt{width:78px;height:78px;font-size:28px}
+.dot-pt{width:54px;height:54px;font-size:25px}
 .color-scene{width:min(530px,94vw)}
 .swatch,.color-dot{width:70px;height:70px}
 .draw-wrap{flex:1 0 auto;min-height:clamp(400px,58dvh,640px)}
@@ -1603,10 +1603,10 @@ button.chip::after{inset:-5px}
   .compare-card{min-height:196px}
   .slot{width:88px;height:88px}
   .mem-grid{gap:12px}
-  .mem-card{min-height:104px}
+  .mem-card{min-height:0}
   .sudoku .cell{min-height:80px}
   .palette button{min-width:76px;min-height:76px}
-  .dot-pt{width:70px;height:70px}
+  .dot-pt{width:48px;height:48px}
   .swatch,.color-dot{width:62px;height:62px}
   .draw-wrap{min-height:clamp(360px,54dvh,560px)}
   .piano{min-height:clamp(320px,50dvh,480px)}
@@ -1632,6 +1632,38 @@ button.chip::after{inset:-5px}
   .connect-item{min-height:86px}
   .stage{min-height:calc(100dvh - 100px)}
 }
+
+/* ===== 세로 스크롤 최종 확정 (PC 휠·스크롤바 · 태블릿 터치 드래그) =====
+   예전 고정 화면 규칙 html,body{overflow:hidden}의 overflow-y:hidden이
+   html에 그대로 남아 있어서, 내용이 잘려도 휠·스크롤바·터치 드래그가
+   모두 막혀 있었어요. 세로 스크롤은 확실히 열고 가로 넘침만 막아요.
+   핀치줌 차단은 그대로예요: touch-action에 pinch-zoom이 없고,
+   Ctrl+휠·제스처·더블탭 확대도 스크립트에서 막고 있어요.
+   끌기·선 긋기·그리기 영역만 touch-action:none이라 스크롤과 안 싸워요. */
+html{height:auto;overflow-x:hidden;overflow-x:clip;overflow-y:auto;
+  overscroll-behavior-y:none;scrollbar-width:thin;scrollbar-color:#f3b8cd transparent}
+body{position:static;height:auto;min-height:100vh;min-height:100dvh;
+  overflow-x:hidden;overflow-x:clip;overflow-y:visible;touch-action:pan-y}
+#app{height:auto;overflow:visible;touch-action:pan-y}
+#app canvas,#app .drag-item,#app .connect-item,#app .maze,#app .maze .mcell,
+#app .decor-scene,#app .scene-item,#app .piano-key,#app .trace-wrap,#app .draw-wrap,
+.drag-item{touch-action:none}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-thumb{background:#f3b8cd;border-radius:99px;border:3px solid #fff7fb}
+::-webkit-scrollbar-track{background:transparent}
+.record-modal{overflow-y:auto}
+.record-modal .card{margin:auto;max-height:calc(100dvh - 40px);overflow-y:auto}
+
+/* ===== 점검 수정: 좁은 화면에서 제목이 잘리지 않게 =====
+   마을 꾸미기·부모님 화면처럼 제목이 있는 상단 바는 모바일에서
+   한 줄로 욱여넣지 않고 제목이 온전히 보이게 줄을 바꿔요.
+   문제 화면 상단 바(진행 바)는 그대로 한 줄이에요. */
+@media (max-width:640px){
+  .topbar:has(.screen-title){flex-wrap:wrap}
+  .topbar:has(.screen-title) .screen-title{flex:1 1 auto;min-width:max-content;
+    overflow:visible;text-overflow:clip}
+  .parent-topbar .screen-title{font-size:21px}
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ff8fab">
@@ -1652,12 +1684,36 @@ var store = { profiles: [], activeId: null, sound: true, voice: true, voiceStyle
 function loadStore(){
   try{
     var raw = localStorage.getItem(LS_KEY);
-    if(raw){ var p = JSON.parse(raw); if(p && p.profiles) store = p; }
-    if(store.bgm===undefined) store.bgm = true;   /* 배경음은 기본 켜짐 */
+    if(raw){
+      var p = null;
+      try{ p = JSON.parse(raw); }catch(e2){}
+      if(p && Array.isArray(p.profiles)){
+        store = p;
+      }else{
+        /* 읽을 수 없는 기록은 지우지 않고 따로 보관해 둬요 */
+        try{
+          if(!localStorage.getItem(LS_KEY+"Backup"))
+            localStorage.setItem(LS_KEY+"Backup", raw);
+        }catch(e3){}
+      }
+    }
+    if(!Array.isArray(store.profiles)) store.profiles = [];
+    store.sound = store.sound!==false;
+    store.voice = store.voice!==false;
+    store.bgm = store.bgm!==false;   /* 배경음은 기본 켜짐 */
   }catch(e){ /* 저장소가 막힌 환경에서는 메모리로만 동작 */ }
 }
+var saveWarned=false;
 function saveStore(){
-  try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){}
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(store));
+    saveWarned=false;
+  }catch(e){
+    if(!saveWarned){
+      saveWarned=true;
+      try{ toast("기록을 이 기기에 저장하지 못했어요. 부모님 화면에서 기록 파일로 저장해 주세요 🙏"); }catch(e2){}
+    }
+  }
 }
 loadStore();
 
@@ -2388,7 +2444,13 @@ var WORDS=[ /* 그림-단어 */
   {e:"🍍",w:"파인애플"},{e:"🥑",w:"아보카도"},{e:"🧸",w:"곰인형"},{e:"🎡",w:"관람차"},
   {e:"🦑",w:"오징어"},{e:"🍔",w:"햄버거"},{e:"🥞",w:"팬케이크"},{e:"🚒",w:"소방차"},
   {e:"🚑",w:"구급차"},{e:"🚓",w:"경찰차"},{e:"🦒",w:"기린"},{e:"🐧",w:"펭귄"},
-  {e:"🍉",w:"수박"},{e:"🌻",w:"해바라기"},{e:"🎸",w:"기타"},{e:"🚀",w:"로켓"}
+  {e:"🍉",w:"수박"},{e:"🌻",w:"해바라기"},{e:"🎸",w:"기타"},{e:"🚀",w:"로켓"},
+  {e:"🥕",w:"당근"},{e:"🍅",w:"토마토"},{e:"🍒",w:"체리"},{e:"🍑",w:"복숭아"},
+  {e:"🦆",w:"오리"},{e:"🐵",w:"원숭이"},{e:"🦁",w:"사자"},{e:"🐯",w:"호랑이"},
+  {e:"🐷",w:"돼지"},{e:"🐸",w:"개구리"},{e:"🐙",w:"문어"},{e:"🦀",w:"게"},
+  {e:"🐳",w:"고래"},{e:"🚂",w:"기차"},{e:"🎹",w:"피아노"},{e:"🥁",w:"북"},
+  {e:"🍦",w:"아이스크림"},{e:"🍰",w:"케이크"},{e:"🍪",w:"쿠키"},{e:"🧀",w:"치즈"},
+  {e:"🥚",w:"달걀"},{e:"🌽",w:"옥수수"},{e:"🍄",w:"버섯"},{e:"🏫",w:"학교"}
 ];
 var CONSONANTS=[ /* 자음 + 시작 단어 */
   {c:"ㄱ",name:"기역",e:"🎒",w:"가방"},{c:"ㄴ",name:"니은",e:"🦋",w:"나비"},
@@ -2401,12 +2463,12 @@ var CONSONANTS=[ /* 자음 + 시작 단어 */
 ];
 var VOWELS=[ /* 모음 + 들어간 단어 */
   {c:"ㅏ",name:"아",e:"🍎",w:"사과"},{c:"ㅑ",name:"야",e:"⚾",w:"야구"},
-  {c:"ㅓ",name:"어",e:"🐠",w:"물고기"},{c:"ㅕ",name:"여",e:"🦊",w:"여우"},
+  {c:"ㅓ",name:"어",e:"🐢",w:"거북이"},{c:"ㅕ",name:"여",e:"🦊",w:"여우"},
   {c:"ㅗ",name:"오",e:"🥒",w:"오이"},{c:"ㅛ",name:"요",e:"🍦",w:"요거트"},
   {c:"ㅜ",name:"우",e:"☂️",w:"우산"},{c:"ㅠ",name:"유",e:"🥛",w:"우유"},
   {c:"ㅡ",name:"으",e:"🎵",w:"음악"},{c:"ㅣ",name:"이",e:"🐶",w:"강아지"}
 ];
-var COUNT_ITEMS=["🍎","⭐","🎈","🐥","🍓","🌸","🐠","🍪","🦋","🚗","🍇","🐢"];
+var COUNT_ITEMS=["🍎","⭐","🎈","🐥","🍓","🌸","🐠","🍪","🦋","🚗","🍇","🐢","🍊","🍋","🐙","🧸","🍩","🌙"];
 var SHAPES=[
   {id:"circle",name:"동그라미",svg:'<circle cx="60" cy="60" r="46" fill="#ff8fab"/>'},
   {id:"triangle",name:"세모",svg:'<polygon points="60,14 108,102 12,102" fill="#7cc7ff"/>'},
@@ -2418,26 +2480,39 @@ var SHAPES=[
   {id:"rect",name:"직사각형",svg:'<rect x="10" y="28" width="100" height="64" rx="8" fill="#ffa94d"/>'},
   {id:"pentagon",name:"오각형",svg:'<polygon points="60,10 108,46 90,104 30,104 12,46" fill="#b197fc"/>'},
   {id:"hexagon",name:"육각형",svg:'<polygon points="60,8 104,34 104,86 60,112 16,86 16,34" fill="#8ce99a"/>'},
-  {id:"trapezoid",name:"사다리꼴",svg:'<polygon points="36,26 84,26 108,96 12,96" fill="#f783ac"/>'}
+  {id:"trapezoid",name:"사다리꼴",svg:'<polygon points="36,26 84,26 108,96 12,96" fill="#f783ac"/>'},
+  {id:"semicircle",name:"반달",svg:'<path d="M60 14 A46 46 0 0 1 60 106 Z" fill="#ffd93d"/>'},
+  {id:"droplet",name:"물방울",svg:'<path d="M60 8 C74 34 98 58 98 82 a38 30 0 1 1 -76 0 C22 58 46 34 60 8Z" fill="#74c0fc"/>'}
 ];
 function shapeSVG(id, cls){ var s=SHAPES.filter(function(x){return x.id===id;})[0];
   return '<svg class="'+(cls||"shape-svg")+'" viewBox="0 0 120 120">'+s.svg+'</svg>'; }
-var THINK_PICS=["🐶","🐱","🐰","🦊","🐼","🦁","🐸","🦉","🍎","🍌","🚗","✈️","🌸","⭐","🎈","🐠"];
+var THINK_PICS=["🐶","🐱","🐰","🦊","🐼","🦁","🐸","🦉","🍎","🍌","🚗","✈️","🌸","⭐","🎈","🐠","🐢","🐙","🦀","🍓","🍇","🚂","🧸","🍦"];
 var CLASSIFY=[
   {bin:"동물",binEmoji:"🐾",items:[["🐶","강아지"],["🐱","고양이"],["🐰","토끼"],["🦁","사자"],["🐸","개구리"],["🦉","부엉이"]]},
   {bin:"과일",binEmoji:"🧺",items:[["🍎","사과"],["🍌","바나나"],["🍇","포도"],["🍓","딸기"],["🍊","귤"],["🍉","수박"]]},
   {bin:"탈것",binEmoji:"🛣️",items:[["🚗","자동차"],["🚌","버스"],["✈️","비행기"],["🚲","자전거"],["🚢","배"],["🚂","기차"]]},
-  {bin:"음식",binEmoji:"🍽️",items:[["🍞","빵"],["🍕","피자"],["🍦","아이스크림"],["🍪","쿠키"],["🍰","케이크"],["🍜","국수"]]}
+  {bin:"음식",binEmoji:"🍽️",items:[["🍞","빵"],["🍕","피자"],["🍦","아이스크림"],["🍪","쿠키"],["🍰","케이크"],["🍜","국수"]]},
+  {bin:"채소",binEmoji:"🥬",items:[["🥕","당근"],["🥒","오이"],["🍆","가지"],["🌽","옥수수"],["🥔","감자"],["🧅","양파"]]},
+  {bin:"옷",binEmoji:"👕",items:[["🧢","모자"],["🧤","장갑"],["🧦","양말"],["👟","신발"],["👕","티셔츠"],["👖","바지"]]}
 ];
 var EN_ANIMALS=[{e:"🐶",w:"dog"},{e:"🐱",w:"cat"},{e:"🐰",w:"rabbit"},{e:"🐻",w:"bear"},
   {e:"🦁",w:"lion"},{e:"🐸",w:"frog"},{e:"🦉",w:"owl"},{e:"🐘",w:"elephant"},
-  {e:"🦊",w:"fox"},{e:"🐼",w:"panda"},{e:"🐷",w:"pig"},{e:"🦋",w:"butterfly"}];
+  {e:"🦊",w:"fox"},{e:"🐼",w:"panda"},{e:"🐷",w:"pig"},{e:"🦋",w:"butterfly"},
+  {e:"🐯",w:"tiger"},{e:"🦓",w:"zebra"},{e:"🐧",w:"penguin"},{e:"🐵",w:"monkey"},
+  {e:"🦆",w:"duck"},{e:"🐮",w:"cow"},{e:"🐴",w:"horse"},{e:"🐢",w:"turtle"}];
+var EN_BODY=[{e:"👁️",w:"eye"},{e:"👃",w:"nose"},{e:"👄",w:"mouth"},{e:"👂",w:"ear"},
+  {e:"✋",w:"hand"},{e:"🦶",w:"foot"},{e:"🦷",w:"tooth"},{e:"👅",w:"tongue"},
+  {e:"🦵",w:"leg"},{e:"💪",w:"arm"}];
 var EN_FRUITS=[{e:"🍎",w:"apple"},{e:"🍌",w:"banana"},{e:"🍇",w:"grape"},{e:"🍓",w:"strawberry"},
-  {e:"🍊",w:"orange"},{e:"🍉",w:"watermelon"},{e:"🍑",w:"peach"},{e:"🍋",w:"lemon"}];
+  {e:"🍊",w:"orange"},{e:"🍉",w:"watermelon"},{e:"🍑",w:"peach"},{e:"🍋",w:"lemon"},
+  {e:"🍐",w:"pear"},{e:"🥝",w:"kiwi"},{e:"🍒",w:"cherry"},{e:"🥭",w:"mango"},
+  {e:"🍍",w:"pineapple"},{e:"🍈",w:"melon"}];
 var EN_COLORS=[{w:"red",hex:"#ff5a5a",ko:"빨강"},{w:"blue",hex:"#4aa3e8",ko:"파랑"},
   {w:"yellow",hex:"#ffd93d",ko:"노랑"},{w:"green",hex:"#3dbb96",ko:"초록"},
   {w:"pink",hex:"#ff8fab",ko:"분홍"},{w:"purple",hex:"#8f6fd8",ko:"보라"},
-  {w:"orange",hex:"#ff9e57",ko:"주황"},{w:"brown",hex:"#a96f42",ko:"갈색"}];
+  {w:"orange",hex:"#ff9e57",ko:"주황"},{w:"brown",hex:"#a96f42",ko:"갈색"},
+  {w:"white",hex:"#ffffff",ko:"하양"},{w:"black",hex:"#343a40",ko:"검정"},
+  {w:"gray",hex:"#adb5bd",ko:"회색"},{w:"sky blue",hex:"#a5d8ff",ko:"하늘"}];
 var ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 var ALPHA_WORDS={A:["🍎","apple"],B:["🐻","bear"],C:["🐱","cat"],D:["🐶","dog"],E:["🐘","elephant"],
   F:["🐸","frog"],G:["🍇","grape"],H:["🏠","house"],I:["🍦","ice cream"],J:["🧃","juice"],
@@ -2453,7 +2528,10 @@ var STICKERS=[
   {id:"s13",e:"🦉",n:"부엉이"},{id:"s14",e:"🎨",n:"팔레트"},{id:"s15",e:"🍉",n:"수박"},
   {id:"s16",e:"🐧",n:"펭귄"},{id:"s17",e:"🏆",n:"트로피"},{id:"s18",e:"🌻",n:"해바라기"},
   {id:"s19",e:"🦁",n:"사자"},{id:"s20",e:"🍇",n:"포도"},{id:"s21",e:"🎠",n:"회전목마"},
-  {id:"s22",e:"🐙",n:"문어"},{id:"s23",e:"🍰",n:"케이크"},{id:"s24",e:"👑",n:"왕관"}
+  {id:"s22",e:"🐙",n:"문어"},{id:"s23",e:"🍰",n:"케이크"},{id:"s24",e:"👑",n:"왕관"},
+  {id:"s25",e:"🦊",n:"여우"},{id:"s26",e:"🐼",n:"판다"},{id:"s27",e:"🚂",n:"기차"},
+  {id:"s28",e:"🍒",n:"체리"},{id:"s29",e:"🎹",n:"피아노"},{id:"s30",e:"🌙",n:"초승달"},
+  {id:"s31",e:"🦀",n:"게"},{id:"s32",e:"🍦",n:"소프트콘"}
 ];
 var PRAISES=["짠! 정답이에요!","우와아! 정말 멋져요!","반짝반짝, 최고예요!","대단해요, 대단해요!","참 잘했어요! 짝짝짝!","우와! 빛나는 별이에요!","우와! 정말 잘했어!"];
 var GENTLES=["괜찮아, 괜찮아. 천천히 다시 해 보자.","조금만 더 생각해 볼까?","힌트를 보고 다시 해 보자.","잘하고 있어요. 한 번 더, 파이팅!"];
@@ -2468,9 +2546,10 @@ var SUBJECTS={
       {id:"missing",e:"🧩",n:"빠진 글자 찾기",d:"단어 속 빈칸 채우기"},
       {id:"same",e:"👀",n:"같은 글자 찾기",d:"똑같은 글자를 골라요"},
       {id:"wordpick",e:"🖼️",n:"그림 보고 단어 고르기",d:"그림에 맞는 단어 선택"},
-      {id:"dictation",e:"👂",n:"받아쓰기",d:"소리를 듣고 글자 순서대로",isNew:true}
+      {id:"dictation",e:"👂",n:"받아쓰기",d:"소리를 듣고 글자 순서대로"},
+      {id:"syllable",e:"🔢",n:"글자 수 세기",d:"단어가 몇 글자인지 세어요",isNew:true}
     ]},
-  math:{name:"숫자 나라",emoji:"🔢",desc:"세기·비교·덧셈뺄셈",bg:"#e2f2ff",roof:"#7cc7ff",color:"#4aa3e8",
+  math:{name:"숫자 나라",emoji:"🔢",desc:"세기·모으기·덧셈뺄셈",bg:"#e2f2ff",roof:"#7cc7ff",color:"#4aa3e8",
     acts:[
       {id:"number",e:"7️⃣",n:"숫자 배우기",d:"숫자를 읽고 순서 알기"},
       {id:"trace",e:"✏️",n:"숫자 따라 쓰기",d:"손가락으로 숫자를 써 봐요"},
@@ -2479,7 +2558,8 @@ var SUBJECTS={
       {id:"calc",e:"➕",n:"덧셈과 뺄셈",d:"그림으로 쉽게 계산해요"},
       {id:"order",e:"🪜",n:"숫자 순서 맞추기",d:"차례대로 눌러요"},
       {id:"shape",e:"🔺",n:"도형 구별하기",d:"동그라미·세모·네모 찾기"},
-      {id:"sequence",e:"📈",n:"수열 빈칸",d:"규칙대로 다음 수 찾기",isNew:true}
+      {id:"sequence",e:"📈",n:"수열 빈칸",d:"규칙대로 다음 수 찾기"},
+      {id:"bond",e:"🧮",n:"모으기와 가르기",d:"수를 두 덩어리로 나눠요",isNew:true}
     ]},
   think:{name:"생각 탐험대",emoji:"🧭",desc:"관찰·규칙·기억 놀이",bg:"#e6f8ee",roof:"#7fd8be",color:"#3dbb96",
     acts:[
@@ -2490,9 +2570,10 @@ var SUBJECTS={
       {id:"maze",e:"🌀",n:"미로 찾기",d:"손가락으로 길을 찾아가요"},
       {id:"sudoku",e:"🎲",n:"그림 스도쿠",d:"4×4 칸에 그림 채우기"},
       {id:"classify",e:"🗂️",n:"사물 분류하기",d:"끼리끼리 바구니에 넣어요"},
-      {id:"memory",e:"🃏",n:"기억력 카드",d:"뒤집어 짝을 맞춰요"}
+      {id:"memory",e:"🃏",n:"기억력 카드",d:"뒤집어 짝을 맞춰요"},
+      {id:"pair",e:"🧦",n:"짝꿍 찾기",d:"함께 쓰는 물건을 찾아요",isNew:true}
     ]},
-  english:{name:"영어 동물원",emoji:"🦁",desc:"알파벳·동물·과일·색깔",bg:"#fff3d9",roof:"#ffb26b",color:"#f08c3c",
+  english:{name:"영어 동물원",emoji:"🦁",desc:"알파벳·동물·과일·몸",bg:"#fff3d9",roof:"#ffb26b",color:"#f08c3c",
     acts:[
       {id:"alphabet",e:"🔤",n:"알파벳 배우기",d:"A부터 Z까지 소리와 그림"},
       {id:"case",e:"Aa",n:"대문자·소문자 연결",d:"선을 그어 짝꿍을 이어요"},
@@ -2500,7 +2581,8 @@ var SUBJECTS={
       {id:"fruits",e:"🍎",n:"과일 영어 단어",d:"apple, banana … 과일 이름"},
       {id:"colors",e:"🌈",n:"색깔 영어 단어",d:"red, blue … 색깔 이름"},
       {id:"listen",e:"👂",n:"듣고 그림 고르기",d:"영어 소리를 듣고 찾아요"},
-      {id:"phonics",e:"🗣️",n:"첫소리 찾기",d:"단어의 첫 알파벳은?",isNew:true}
+      {id:"phonics",e:"🗣️",n:"첫소리 찾기",d:"단어의 첫 알파벳은?"},
+      {id:"body",e:"👀",n:"몸 영어 단어",d:"eye, nose … 몸 이름",isNew:true}
     ]},
   art:{name:"그림 미술관",emoji:"🎨",desc:"그리기·색칠·퍼즐",bg:"#f0e8ff",roof:"#b79ced",color:"#8f6fd8",
     acts:[
@@ -2509,16 +2591,17 @@ var SUBJECTS={
       {id:"coloring",e:"🖍️",n:"색칠하기",d:"좋아하는 색으로 칠해요"},
       {id:"shapetrace",e:"⭐",n:"도형 따라 그리기",d:"도형 둘레를 따라 그려요"},
       {id:"puzzle",e:"🧩",n:"그림 퍼즐 맞추기",d:"조각을 제자리에 놓아요"},
-      {id:"colormix",e:"🧪",n:"색 섞기",d:"두 색을 섞으면 무슨 색?",isNew:true}
+      {id:"colormix",e:"🧪",n:"색 섞기",d:"두 색을 섞으면 무슨 색?"}
     ]},
-  story:{name:"이야기 나라",emoji:"📚",desc:"반대말·문장·이야기 순서",bg:"#ffeef8",roof:"#f783ac",color:"#e64980",
+  story:{name:"이야기 나라",emoji:"📚",desc:"반대말·문장·동화 이야기",bg:"#ffeef8",roof:"#f783ac",color:"#e64980",
     acts:[
       {id:"opposite",e:"🙃",n:"반대말 놀이",d:"크다의 반대말은 작다"},
       {id:"sentence",e:"📖",n:"문장 이해하기",d:"짧은 문장을 읽고 답해요"},
       {id:"seq",e:"🧩",n:"이야기 순서",d:"먼저 일어난 일을 찾아요"},
       {id:"chain",e:"🔗",n:"끝말잇기",d:"마지막 글자로 시작하는 말"},
       {id:"emotion",e:"💛",n:"마음 읽기",d:"어떤 기분일까요?"},
-      {id:"build",e:"🧱",n:"문장 만들기",d:"단어를 순서대로 놓아요",isNew:true}
+      {id:"build",e:"🧱",n:"문장 만들기",d:"단어를 순서대로 놓아요"},
+      {id:"tale",e:"🏰",n:"동화 이야기",d:"동화 속 주인공을 찾아요",isNew:true}
     ]},
   science:{name:"과학 탐험실",emoji:"🔬",desc:"동물·식물·날씨·우리 몸",bg:"#e6fcf5",roof:"#63e6be",color:"#0ca678",
     acts:[
@@ -2527,7 +2610,8 @@ var SUBJECTS={
       {id:"weather",e:"🌦️",n:"날씨와 계절",d:"하늘과 계절의 변화"},
       {id:"body",e:"🫀",n:"우리 몸",d:"눈·코·귀·심장 이야기"},
       {id:"material",e:"🧲",n:"물건 탐험",d:"뜨는 것, 자석에 붙는 것"},
-      {id:"recycle",e:"♻️",n:"분리수거",d:"알맞은 통에 넣어 봐요",isNew:true}
+      {id:"recycle",e:"♻️",n:"분리수거",d:"알맞은 통에 넣어 봐요"},
+      {id:"light",e:"🔦",n:"빛과 소리",d:"그림자·거울·소리 이야기",isNew:true}
     ]},
   life:{name:"생활 척척",emoji:"🕐",desc:"시계·달력·돈·안전·예절",bg:"#fff9db",roof:"#ffd43b",color:"#d97706",
     acts:[
@@ -2535,7 +2619,8 @@ var SUBJECTS={
       {id:"calendar",e:"📅",n:"달력과 요일",d:"내일은 무슨 요일일까요?"},
       {id:"money",e:"🪙",n:"돈 세기",d:"동전을 모아 세어 봐요"},
       {id:"safety",e:"🚦",n:"안전 약속",d:"길에서, 물에서 조심해요"},
-      {id:"manners",e:"🙏",n:"예절과 습관",d:"바른 생활 습관 놀이"}
+      {id:"manners",e:"🙏",n:"예절과 습관",d:"바른 생활 습관 놀이"},
+      {id:"dayseq",e:"🌅",n:"하루 순서",d:"아침부터 밤까지 차례로",isNew:true}
     ]},
   music:{name:"음악 마을",emoji:"🎵",desc:"악기·리듬·소리 비교",bg:"#f3f0ff",roof:"#b197fc",color:"#845ef7",
     acts:[
@@ -2561,13 +2646,14 @@ var SUBJECTS={
       {id:"trace",e:"✏️",n:"한자 따라 쓰기",d:"손가락으로 한자를 써 봐요"},
       {id:"number",e:"🔢",n:"숫자 한자",d:"一二三 숫자 한자 놀이"}
     ]},
-  world:{name:"세상 구경",emoji:"🌍",desc:"직업·장소·나라·탈것",bg:"#ebfbee",roof:"#8ce99a",color:"#2b8a3e",
+  world:{name:"세상 구경",emoji:"🌍",desc:"직업·장소·우리나라·탈것",bg:"#ebfbee",roof:"#8ce99a",color:"#2b8a3e",
     acts:[
       {id:"job",e:"🧑‍🚒",n:"직업 알아보기",d:"누가 하는 일일까요?"},
       {id:"place",e:"🏫",n:"장소 알아보기",d:"어디로 가야 할까요?"},
       {id:"flag",e:"🚩",n:"나라와 국기",d:"국기를 보고 나라 맞히기"},
       {id:"position",e:"🧭",n:"위치와 방향",d:"어느 쪽에 있을까요?"},
-      {id:"vehicle",e:"🚀",n:"탈것 알아보기",d:"하늘·바다·철길 탈것"}
+      {id:"vehicle",e:"🚀",n:"탈것 알아보기",d:"하늘·바다·철길 탈것"},
+      {id:"korea",e:"🇰🇷",n:"우리나라 알아보기",d:"태극기·무궁화·한복",isNew:true}
     ]}
 };
 var SUBJECT_KEYS=Object.keys(SUBJECTS);
@@ -2580,19 +2666,58 @@ function newProfile(name, charId){
     stickers:{}, levels:levels, stats:stats, actStats:{}, decor:{}, decorLayout:null, history:{}, wrong:[], recentQ:[], sessions:0, created:todayKey() };
 }
 function me(){
-  return store.profiles.filter(function(p){ return p.id===store.activeId; })[0] || null;
+  var p=store.profiles.filter(function(x){
+    return x&&typeof x==="object"&&x.id===store.activeId;
+  })[0] || null;
+  return p?ensureProfileShape(p):null;
 }
 function ensureProfileShape(p){
-  p.levels=p.levels||{}; p.stats=p.stats||{};
+  function plain(v){ return v&&typeof v==="object"&&!Array.isArray(v)?v:{}; }
+  function num(v){ return typeof v==="number"&&isFinite(v)?Math.max(0,Math.floor(v)):0; }
+  if(typeof p.id!=="string"||!p.id) p.id="p"+Date.now()+rand(9999);
+  if(typeof p.name!=="string"||!p.name.trim()) p.name="친구";
+  p.name=p.name.trim().slice(0,8);
+  if(!CHARACTERS.some(function(c){ return c.id===p.char; })) p.char="cat";
+  p.stars=num(p.stars);
+  p.totalStars=Math.max(num(p.totalStars),p.stars);
+  p.sessions=num(p.sessions);
+  p.levels=plain(p.levels); p.stats=plain(p.stats);
   SUBJECT_KEYS.forEach(function(k){
     p.levels[k]=clampLevel(p.levels[k]); /* 기존 1~5단계 기록은 그대로 유지 */
-    if(!p.stats[k]) p.stats[k]={done:0,correct:0,attempts:0};
+    var st=plain(p.stats[k]);
+    p.stats[k]={done:num(st.done),correct:num(st.correct),attempts:num(st.attempts)};
   });
-  p.stickers=p.stickers||{}; p.history=p.history||{}; p.wrong=p.wrong||[];
+  p.stickers=plain(p.stickers);
+  Object.keys(p.stickers).forEach(function(k){
+    var n=num(p.stickers[k]);
+    if(n>0) p.stickers[k]=n; else delete p.stickers[k];
+  });
+  p.actStats=plain(p.actStats);
+  Object.keys(p.actStats).forEach(function(k){
+    var st=plain(p.actStats[k]);
+    p.actStats[k]={done:num(st.done),first:num(st.first)};
+  });
+  p.decor=plain(p.decor);
+  Object.keys(p.decor).forEach(function(k){ p.decor[k]=!!p.decor[k]; });
+  if(p.decorLayout&&typeof p.decorLayout!=="object") p.decorLayout=null;
+  p.history=plain(p.history);
+  Object.keys(p.history).forEach(function(k){
+    var h=plain(p.history[k]), subj=plain(h.subjects);
+    Object.keys(subj).forEach(function(sk){ subj[sk]=num(subj[sk]); });
+    p.history[k]={count:num(h.count),first:num(h.first),subjects:subj,
+      todayDone:!!h.todayDone,missionReward:!!h.missionReward,
+      piano:num(h.piano)};
+  });
+  p.wrong=(Array.isArray(p.wrong)?p.wrong:[]).filter(function(w){
+    return w&&SUBJECTS[w.subject]&&typeof w.act==="string"&&
+      GEN[w.subject]&&GEN[w.subject][w.act];
+  }).map(function(w){
+    return {subject:w.subject,act:w.act,
+      label:typeof w.label==="string"?w.label:w.act,
+      when:typeof w.when==="string"?w.when:""};
+  }).slice(-30);
   if(!Array.isArray(p.recentQ)) p.recentQ=[];
   p.recentQ=p.recentQ.filter(function(k){ return typeof k==="string"; }).slice(0,160);
-  p.actStats=p.actStats||{}; p.decor=p.decor||{};
-  if(typeof p.totalStars!=="number") p.totalStars=p.stars||0;
   return p;
 }
 function todayDone(p){ var h=p.history[todayKey()]; return h ? h.count : 0; }
@@ -3009,7 +3134,7 @@ function bindTopBar(backFn, afterImport){
         document.body.appendChild(modal);
         modal.querySelector("#topImportNoBtn").onclick=function(){ modal.remove(); sndTap(); };
         modal.querySelector("#topImportYesBtn").onclick=function(){
-          store=parsed; saveStore(); modal.remove(); sndFanfare();
+          applyImportedRecords(parsed); modal.remove(); sndFanfare();
           toast("기록을 불러왔어요 🎉");
           if(afterImport) afterImport();
         };
@@ -3038,6 +3163,10 @@ function bindTopBar(backFn, afterImport){
 /* ---------- profile screens ---------- */
 function showProfiles(){
   view={name:"profiles"};
+  store.profiles=store.profiles.filter(function(p){
+    return p&&typeof p==="object";
+  });
+  store.profiles.forEach(ensureProfileShape);
   var cards=store.profiles.map(function(p){
     return '<button class="profile-card pop-in" data-profile="'+p.id+'">'+
       avatarHTML(p.char,104,false,"bob")+
@@ -3089,7 +3218,7 @@ function showCreateProfile(){
     el.onclick=function(){
       sel=el.getAttribute("data-char"); sndTap();
       $all("[data-char]").forEach(function(x){ x.classList.toggle("sel",x===el); });
-      syncName(); speakAs(sel, charById(sel).name+" "+charById(sel).kind+" 괜찮아 괜찮아 천천히 다시 해 보자");
+      syncName(); speakAs(sel, charById(sel).name+" "+charById(sel).kind);
     };
   });
   $("#createBtn").onclick=function(){
@@ -3237,7 +3366,7 @@ function showStickers(){
 
 /* ============================================================
    문제 생성기 — 매번 무작위로 변형되어 출제됩니다.
-   과목마다 활동 5~8종 × 무작위 소재로 20문제 이상을 만들 수 있어요.
+   과목마다 활동 5~9종 × 무작위 소재로 수십 문제를 만들 수 있어요.
    ============================================================ */
 function optCount(level){
   /* 난이도 2배: 예전 1단계 3개·10단계 6개 -> 지금 1단계 4개·10단계 10개 */
@@ -3260,8 +3389,13 @@ function numOpts(ans, level, min, max){
     var v=ans+d;
     if(ds.length<optCount(level)-1 && v>=min && v<=max && !set[v]){ set[v]=true; ds.push({label:String(v)}); }
   });
-  for(var v2=min; ds.length<optCount(level)-1 && v2<=max; v2++){
-    if(!set[v2]){ set[v2]=true; ds.push({label:String(v2)}); }
+  /* 보기가 모자라면 1,2,3 같은 엉뚱한 수 대신 정답 가까운 수로 채워요 */
+  for(var d2=1; ds.length<optCount(level)-1 && d2<=(max-min); d2++){
+    [ans-d2,ans+d2].forEach(function(v2){
+      if(ds.length<optCount(level)-1 && v2>=min && v2<=max && !set[v2]){
+        set[v2]=true; ds.push({label:String(v2)});
+      }
+    });
   }
   return makeOpts({label:String(ans)}, ds, level);
 }
@@ -3295,7 +3429,9 @@ function Q(subject, act, kind, title, extra){
 /* ---------- 새 과목 데이터 (이야기·과학·생활·음악·코딩·한자·세상) ---------- */
 var EN_EXTRA=[{e:"🚗",w:"car"},{e:"🚌",w:"bus"},{e:"✈️",w:"airplane"},{e:"🚲",w:"bicycle"},
   {e:"🏠",w:"house"},{e:"📚",w:"book"},{e:"✏️",w:"pencil"},{e:"☀️",w:"sun"},
-  {e:"🌙",w:"moon"},{e:"⭐",w:"star"},{e:"🌳",w:"tree"},{e:"🌸",w:"flower"}];
+  {e:"🌙",w:"moon"},{e:"⭐",w:"star"},{e:"🌳",w:"tree"},{e:"🌸",w:"flower"},
+  {e:"🚂",w:"train"},{e:"⛵",w:"boat"},{e:"⚽",w:"ball"},{e:"🥚",w:"egg"},
+  {e:"🥛",w:"milk"},{e:"🍞",w:"bread"},{e:"🪑",w:"chair"},{e:"🔑",w:"key"}];
 function qa(e,q,a,ds,h,hard,concept){ return {e:e,q:q,a:a,ds:ds,h:h,hard:!!hard,c:concept||""}; }
 var QA={
 scienceAnimal:[
@@ -3309,7 +3445,15 @@ scienceAnimal:[
   qa("🐘","코끼리는 긴 코로 무엇을 할까요?","물을 뿌려요",["날아요","점프해요","노래해요"],"긴 코로 물을 빨아들여 뿌려요."),
   qa("🐰","토끼의 긴 귀는 무엇을 잘할까요?","소리 듣기",["냄새 맡기","맛보기","보기"],"작은 소리도 잘 들어요."),
   qa("🦇","박쥐는 새일까요, 포유류일까요?","포유류",["새","물고기","곤충"],"새끼에게 젖을 먹이는 포유류예요.",1),
-  qa("🐧","날지 못하지만 헤엄을 잘 치는 새는?","펭귄",["독수리","참새","비둘기"],"날개로 물속을 날듯이 헤엄쳐요.",1)],
+  qa("🐧","날지 못하지만 헤엄을 잘 치는 새는?","펭귄",["독수리","참새","비둘기"],"날개로 물속을 날듯이 헤엄쳐요.",1),
+  qa("🐶","강아지는 무엇으로 냄새를 맡을까요?","코",["귀","입","눈","발","꼬리"],"킁킁 냄새 맡는 곳이에요."),
+  qa("🦒","기린의 목은 왜 길까요?","높은 나뭇잎을 먹으려고",["빨리 달리려고","소리를 크게 내려고","물속에서 헤엄치려고","하늘을 날려고","잠을 자려고"],"높은 곳의 잎을 냠냠 먹어요."),
+  qa("🐢","거북이가 몸을 숨기는 곳은?","등딱지 속",["구름 위","나무 꼭대기","집 지붕","바위 위","꽃 속"],"단단한 등딱지 속으로 쏙 들어가요."),
+  qa("🦀","게는 걸을 때 쓰는 다리가 몇 개일까요?","여덟 개",["두 개","네 개","여섯 개","열 개","열두 개"],"집게발 두 개와 걷는 다리 여덟 개예요.",1),
+  qa("🐙","문어의 다리는 몇 개일까요?","여덟 개",["네 개","여섯 개","열 개","열두 개","두 개"],"다리가 여덟 개라서 팔이 많아요."),
+  qa("🦆","오리가 물에서 잘 뜨는 까닭은?","깃털에 기름이 묻어 있어서",["날개가 커서","부리가 길어서","다리가 길어서","눈이 커서","꼬리가 길어서"],"물이 깃털에 스며들지 않아요.",1),
+  qa("🐴","말은 주로 무엇을 먹을까요?","풀과 건초",["물고기","닭고기","조개","새우","게"],"풀을 뜯어 먹어요."),
+  qa("🐌","달팽이가 등에 지고 다니는 것은?","껍데기",["가방","우산","모자","바구니","풍선"],"껍데기가 달팽이의 집이에요.")],
 sciencePlant:[
   qa("🌱","씨앗에서 처음 나오는 것은?","새싹",["꽃","열매","나뭇잎"],"흙 위로 쏙 올라오는 작은 싹이에요."),
   qa("🌳","나무가 햇빛으로 양분을 만드는 부분은?","잎",["뿌리","줄기","꽃"],"넓은 잎이 햇빛을 받아요."),
@@ -3319,7 +3463,15 @@ sciencePlant:[
   qa("🌻","해를 닮은 노란 꽃은?","해바라기",["장미","벚꽃","튤립"],"해를 향해 고개를 돌려요."),
   qa("🍎","사과나무에 열리는 것은?","사과",["포도","수박","귤"],"빨갛고 달콤한 열매예요."),
   qa("🌿","식물이 땅속에서 물을 빨아들이는 부분은?","뿌리",["꽃","잎","열매"],"뿌리로 물을 마셔요."),
-  qa("🍄","버섯은 식물일까요, 균류일까요?","균류",["식물","동물","곤충"],"버섯은 식물이 아니라 균류예요.",1)],
+  qa("🍄","버섯은 식물일까요, 균류일까요?","균류",["식물","동물","곤충"],"버섯은 식물이 아니라 균류예요.",1),
+  qa("🌰","도토리가 열리는 나무는?","참나무",["소나무","사과나무","벚나무","감나무","밤나무"],"다람쥐가 도토리를 좋아해요."),
+  qa("🍇","포도는 어디에 열릴까요?","덩굴",["땅속","물속","바위 위","지붕","구름"],"덩굴을 타고 송이송이 열려요."),
+  qa("🥕","당근은 식물의 어느 부분일까요?","뿌리",["꽃","잎","열매","줄기","씨앗"],"땅속 뿌리를 먹어요."),
+  qa("🌷","튤립은 어느 계절에 피는 꽃일까요?","봄",["여름","가을","겨울"],"봄에 활짝 피어요."),
+  qa("🌾","벼가 익으면 무엇이 될까요?","쌀",["밀가루","콩","옥수수","보리","감자"],"쌀로 밥을 지어 먹어요.",1),
+  qa("🪴","화분에 물을 너무 많이 주면 어떻게 될까요?","뿌리가 썩어요",["키가 쑥쑥 커요","꽃이 활짝 펴요","열매가 열려요"],"물도 알맞게 줘야 해요."),
+  qa("🌱","씨앗이 싹트려면 무엇이 필요할까요?","물",["장난감","책","신발","모자","풍선"],"물을 마시고 싹이 나요."),
+  qa("🌳","나무 그늘은 왜 시원할까요?","잎이 햇빛을 가려서",["비가 와서","눈이 와서","밤이 돼서","구름이 많아서"],"잎이 우산처럼 햇빛을 막아 줘요.")],
 scienceWeather:[
   qa("☔","비가 올 때 쓰는 것은?","우산",["선글라스","장갑","목도리"],"비를 막아 주는 도구예요.",0,"비올때우산"),
   qa("❄️","겨울에 하늘에서 내리는 하얀 것은?","눈",["꽃잎","모래","비"],"차가운 겨울에 펑펑 내려요."),
@@ -3329,7 +3481,16 @@ scienceWeather:[
   qa("⛄","눈을 굴려서 만드는 친구는?","눈사람",["모래성","연","팽이"],"눈을 동그랗게 굴려 쌓아요."),
   qa("🌬️","나뭇잎을 흔들고 지나가는 것은?","바람",["비","눈","무지개"],"보이지 않지만 느낄 수 있어요."),
   qa("🌧️","비가 오기 전에 하늘에 끼는 검은 구름은?","먹구름",["별","달","무지개"],"먹구름이 오면 비가 와요."),
-  qa("🌡️","온도를 재는 도구는?","온도계",["시계","저울","자"],"얼마나 덥고 추운지 알려 줘요.",1)],
+  qa("🌡️","온도를 재는 도구는?","온도계",["시계","저울","자"],"얼마나 덥고 추운지 알려 줘요.",1),
+  qa("🧣","목도리와 장갑은 어느 계절에 쓸까요?","겨울",["봄","여름","가을"],"추운 겨울에 몸을 따뜻하게 해요."),
+  qa("🏖️","해수욕은 어느 계절에 할까요?","여름",["봄","가을","겨울"],"더운 여름에 바다에서 놀아요."),
+  qa("🌸","벚꽃은 어느 계절에 필까요?","봄",["여름","가을","겨울"],"봄에 분홍 꽃이 활짝 피어요."),
+  qa("🍁","단풍 구경은 어느 계절에 갈까요?","가을",["봄","여름","겨울"],"가을에 잎이 빨갛게 물들어요."),
+  qa("⚡","천둥소리가 들리면 어떻게 해야 할까요?","건물 안으로 들어가요",["나무 아래 서 있어요","물속에 들어가요","밖에서 뛰어요","우산을 높이 들어요"],"안전한 건물 안에서 기다려요."),
+  qa("🌫️","안개가 끼면 앞이 어떻게 보일까요?","뿌옇게 잘 안 보여요",["더 밝게 보여요","색깔이 바뀌어요","거꾸로 보여요","두 개로 보여요"],"앞이 뿌옇게 흐려져요."),
+  qa("🧊","겨울 아침 풀잎에 하얗게 앉은 것은?","서리",["모래","꽃가루","먼지","소금"],"차가운 밤에 하얗게 생겨요.",1),
+  qa("🌦️","소나기는 어떤 비일까요?","갑자기 세게 내리는 비",["눈과 함께 내리는 비","소리 없이 내리는 비","거꾸로 내리는 비"],"갑자기 후두둑 쏟아져요."),
+  qa("🍦","날씨가 더우면 아이스크림은 어떻게 될까요?","녹아요",["얼어요","커져요","딱딱해져요","색이 바뀌어요"],"더우면 줄줄 녹아요.")],
 scienceBody:[
   qa("👂","소리를 듣는 곳은?","귀",["코","입","눈"],"음악 소리도 여기서 들어요."),
   qa("👃","냄새를 맡는 곳은?","코",["귀","입","눈"],"킁킁 냄새를 맡아요."),
@@ -3339,7 +3500,15 @@ scienceBody:[
   qa("🦶","걸을 때 땅을 딛는 곳은?","발",["손","무릎","팔"],"발로 걸어요."),
   qa("✋","물건을 잡을 때 쓰는 곳은?","손",["발","귀","코"],"손가락으로 꼭 잡아요."),
   qa("🧠","생각하고 기억하는 곳은?","뇌",["심장","뼈","근육"],"머리 속에 들어 있어요."),
-  qa("🦴","몸을 지탱하는 단단한 것은?","뼈",["근육","피부","머리카락"],"뼈가 몸의 기둥 역할을 해요.",1)],
+  qa("🦴","몸을 지탱하는 단단한 것은?","뼈",["근육","피부","머리카락"],"뼈가 몸의 기둥 역할을 해요.",1),
+  qa("👅","맛을 느끼는 곳은?","혀",["코","귀","눈","손","발"],"혀가 달고 짠 맛을 느껴요."),
+  qa("🩸","피는 무슨 색일까요?","빨간색",["파란색","초록색","노란색","보라색","검은색"],"피는 빨간색이에요."),
+  qa("❤️","운동을 하면 심장은 어떻게 뛸까요?","더 빠르게",["더 느리게","멈춰요","거꾸로","소리 없이"],"두근두근 더 빠르게 뛰어요."),
+  qa("🫁","숨을 쉴 때 공기가 드나드는 곳은?","코와 입",["귀","눈","배꼽","손가락"],"코로 숨을 쉬어요."),
+  qa("👁️","눈을 깜빡이는 까닭은?","눈을 촉촉하게 하려고",["잠을 자려고","소리를 들으려고","냄새를 맡으려고","맛을 보려고"],"눈이 마르지 않게 해 줘요.",1),
+  qa("💤","잠을 자면 몸은 어떻게 될까요?","쉬면서 힘을 되찾아요",["키가 줄어요","배가 불러요","눈이 커져요","이가 빠져요"],"푹 자면 힘이 나요."),
+  qa("🤲","손톱은 어디에서 자랄까요?","손가락 끝",["손바닥","팔꿈치","어깨","무릎","발바닥"],"손가락 끝에서 자라요."),
+  qa("🦵","달릴 때 다리를 움직이는 것은?","근육",["피부","머리카락","손톱","이"],"근육이 다리를 움직여요.",1)],
 scienceMaterial:[
   qa("🪵","물에 뜨는 것은?","나무",["돌","쇠구슬","모래"],"가벼운 나무는 물 위에 떠요."),
   qa("🧲","자석에 붙는 것은?","철 못",["종이","나무","지우개"],"철로 만든 것이 자석에 붙어요."),
@@ -3351,7 +3520,26 @@ scienceMaterial:[
   qa("🎈","풍선을 부풀게 하는 것은?","공기",["물","모래","돌"],"공기를 넣으면 부풀어요."),
   qa("🪵","연필은 무엇으로 만들까요?","나무",["유리","쇠","얼음"],"나무를 깎아 만들어요."),
   qa("🧲","냉장고 문에 붙는 것은?","자석",["종이","나무","천"],"자석이 철문에 붙어요."),
-  qa("🧲","자석의 같은 극끼리 가까이 하면?","밀어내요",["붙어요","녹아요","빛나요"],"같은 극은 서로 밀어내요.",1)],
+  qa("🧲","자석의 같은 극끼리 가까이 하면?","밀어내요",["붙어요","녹아요","빛나요"],"같은 극은 서로 밀어내요.",1),
+  qa("🧲","자석에 붙지 않는 것은?","나무",["철 못","클립","바늘","냉장고 문"],"나무는 자석에 붙지 않아요."),
+  qa("🪨","물에 가라앉는 것은?","돌",["나무","풍선","나뭇잎","종이배"],"무거운 돌은 가라앉아요."),
+  qa("🔍","돋보기로 보면 물건이 어떻게 보일까요?","크게",["작게","흐리게","색이 바뀌어","두 개로"],"돋보기는 물건을 크게 보여 줘요."),
+  qa("🕯️","초에 불을 붙이면 무엇이 녹을까요?","촛농",["유리","쇠","돌","얼음","모래"],"촛농이 녹아 흘러요."),
+  qa("🎈","풍선에서 바람을 빼면 어떻게 될까요?","쪼그라들어요",["커져요","단단해져요","색이 바뀌어요","얼어요"],"바람이 빠지면 쪼그라들어요."),
+  qa("🧂","소금은 물에 넣으면 어떻게 될까요?","녹아요",["떠요","커져요","색이 바뀌어요","얼어요"],"소금은 물에 녹아요.",1),
+  qa("🧶","털실로 만들 수 있는 것은?","목도리",["유리컵","쇠못","돌담","얼음집"],"털실을 짜서 목도리를 만들어요."),
+  qa("🛞","고무로 만든 것은?","타이어",["유리창","쇠못","나무 의자","종이책","돌담"],"타이어는 고무로 만들어요.")],
+scienceLight:[
+  qa("☀️","그림자는 언제 생길까요?","빛이 물체에 막힐 때",["바람이 불 때","소리가 날 때","비가 올 때","눈이 올 때"],"빛이 막히면 그림자가 생겨요."),
+  qa("🪞","거울을 보면 무엇이 보일까요?","내 모습",["다른 사람만","아무것도","동물만","풍경만"],"거울에 내 얼굴이 비쳐요."),
+  qa("🔔","종을 흔들면 무엇이 날까요?","소리",["빛","연기","물","향기"],"딸랑딸랑 소리가 나요."),
+  qa("🌈","무지개는 몇 가지 색으로 보일까요?","일곱 가지",["세 가지","다섯 가지","열 가지","두 가지"],"빨주노초파남보 일곱 빛깔이에요."),
+  qa("🔦","손전등을 켜면 무엇이 나올까요?","빛",["물","연기","바람","향기"],"환한 빛이 나와요."),
+  qa("🎺","나팔 소리는 어떻게 날까요?","빵빠레",["딸랑딸랑","둥둥","쾅쾅","삐뽀삐뽀"],"빵빠레 하고 울려요."),
+  qa("🌙","밤에 달빛이 비치는 까닭은?","달이 햇빛을 반사해서",["달이 스스로 불타서","별이 모여서","구름이 빛나서"],"달이 햇빛을 비춰 줘요.",1),
+  qa("👂","소리가 나는 쪽을 어떻게 알 수 있을까요?","귀로 들어서",["코로 맡아서","혀로 맛봐서","손으로 만져서"],"귀로 소리를 들어요."),
+  qa("🥁","북을 치면 북면이 어떻게 될까요?","떨려요",["녹아요","커져요","색이 바뀌어요","얼어요"],"북면이 떨리면서 소리가 나요.",1),
+  qa("☀️","해를 직접 오래 보면 눈이 어떻게 될까요?","부셔서 아파요",["더 잘 보여요","색이 바뀌어요","커져요"],"해는 직접 보면 안 돼요.")],
 lifeSafety:[
   qa("🚦","길을 건널 때 먼저 봐야 하는 것은?","신호등",["하늘","구름","간판"],"초록불이 켜졌는지 확인해요.",0,"신호등"),
   qa("🚗","차를 탈 때 꼭 매야 하는 것은?","안전벨트",["모자","장갑","양말"],"몸을 단단히 잡아 줘요."),
@@ -3361,7 +3549,15 @@ lifeSafety:[
   qa("🚲","자전거를 탈 때 머리에 쓰는 것은?","헬멧",["선글라스","목도리","우산"],"머리를 지켜 주는 모자예요."),
   qa("✋","횡단보도를 건널 때 손을 드는 까닭은?","운전자가 잘 보라고",["빨리 가려고","놀려고","인사하려고"],"손을 들면 운전자가 잘 봐요."),
   qa("🔪","칼은 누가 써야 할까요?","어른",["아기","강아지","고양이"],"날카로워서 어른만 써요."),
-  qa("🚸","학교 앞에서는 차가 어떻게 가야 할까요?","천천히",["빨리","거꾸로","뛰어서"],"아이들을 조심해야 해요.")],
+  qa("🚸","학교 앞에서는 차가 어떻게 가야 할까요?","천천히",["빨리","거꾸로","뛰어서"],"아이들을 조심해야 해요."),
+  qa("🚸","낯선 사람이 따라오라고 하면 어떻게 해야 할까요?","싫다고 하고 어른에게 알려요",["따라가요","차에 타요","과자를 받아요","아무 말 없이 서 있어요"],"아는 어른에게 꼭 알려요."),
+  qa("🛗","엘리베이터 문에 손을 대면 어떻게 될까요?","끼일 수 있어 위험해요",["문이 빨리 열려요","음악이 나와요","불이 켜져요"],"문에서 손을 떼고 기다려요."),
+  qa("🪜","높은 곳에 올라갈 때는 누구와 함께해야 할까요?","어른",["혼자 빨리","눈을 감고","뛰어서"],"어른과 함께 조심해요."),
+  qa("🌊","강이나 바다에서는 누구와 함께 있어야 할까요?","어른",["혼자","강아지와만","친구와만"],"어른이 곁에 있어야 안전해요."),
+  qa("🔌","전기 코드를 뽑을 때는 어떻게 해야 할까요?","플러그를 잡고 뽑아요",["줄을 세게 당겨요","젖은 손으로 뽑아요","발로 차요"],"플러그를 잡고 뽑아요."),
+  qa("🚗","차 뒤에서 놀면 왜 위험할까요?","운전자가 못 볼 수 있어서",["차가 시끄러워서","길이 더러워서","햇빛이 뜨거워서"],"운전자가 뒤를 못 볼 수 있어요."),
+  qa("🧯","불이 나면 먼저 해야 하는 것은?","밖으로 나가 어른에게 알려요",["장난감을 챙겨요","숨바꼭질해요","물을 마셔요","잠을 자요"],"빨리 밖으로 나가요."),
+  qa("🐕","모르는 개를 만날 때는 어떻게 해야 할까요?","함부로 만지지 않아요",["꼬리를 잡아요","얼굴을 가까이 대요","소리 질러요","먹이를 뺏어요"],"모르는 개는 만지지 않아요.")],
 lifeManners:[
   qa("🍚","밥을 먹기 전에 씻어야 하는 것은?","손",["발","얼굴","머리"],"비누로 깨끗이 씻어요."),
   qa("🙏","도움을 받았을 때 하는 말은?","고맙습니다",["미안합니다","안녕히 주무세요","잘 자요"],"마음을 전하는 인사예요."),
@@ -3371,7 +3567,16 @@ lifeManners:[
   qa("🗑️","쓰레기는 어디에 버려야 할까요?","쓰레기통",["길","화단","강"],"정해진 곳에 버려요."),
   qa("🍽️","밥을 다 먹은 뒤 하는 말은?","잘 먹었습니다",["잘 자요","미안합니다","안녕히 가세요"],"감사한 마음을 전해요."),
   qa("🎤","친구가 말할 때 어떻게 해야 할까요?","끝까지 들어요",["끼어들어요","소리 질러요","뛰어가요"],"차례를 기다려요."),
-  qa("🧸","장난감을 다 놀고 나면 어떻게 할까요?","제자리에 정리해요",["던져요","숨겨요","밟아요"],"다음에 또 찾기 쉬워요.")],
+  qa("🧸","장난감을 다 놀고 나면 어떻게 할까요?","제자리에 정리해요",["던져요","숨겨요","밟아요"],"다음에 또 찾기 쉬워요."),
+  qa("🚌","버스에서 어른이 서 계시면 어떻게 할까요?","자리를 양보해요",["모른 척해요","다리를 뻗어요","소리 질러요"],"어른께 자리를 드려요."),
+  qa("🥄","밥상에서 하면 안 되는 행동은?","그릇 두드리기",["천천히 먹기","꼭꼭 씹기","바르게 앉기","감사히 먹기"],"그릇을 두드리면 안 돼요."),
+  qa("🤝","친구를 처음 만나면 하는 인사는?","안녕",["잘 자","맛있게 먹어","축하해","미안해"],"안녕 하고 인사해요."),
+  qa("📞","전화로 어른께 인사할 때는 어떻게 말할까요?","안녕하세요",["야!","아무 말도 안 해요","노래를 불러요"],"안녕하세요 하고 인사해요."),
+  qa("🧹","교실을 깨끗이 하려면 어떻게 해야 할까요?","쓰레기를 주워 버려요",["바닥에 버려요","책상에 낙서해요","물건을 던져요"],"쓰레기는 쓰레기통에 버려요."),
+  qa("🚪","문을 열 때 뒤에 사람이 있으면 어떻게 할까요?","문을 잡아 줘요",["쾅 닫아요","빨리 뛰어가요","모른 척해요"],"뒤 사람을 배려해요."),
+  qa("🗣️","친구가 울고 있으면 어떻게 할까요?","괜찮은지 물어봐요",["놀려요","모른 척 웃어요","장난감을 뺏어요"],"친구 마음을 살펴봐요."),
+  qa("🍽️","음식을 남기지 않으려면 어떻게 해야 할까요?","먹을 만큼만 담아요",["많이 담아요","골고루 안 먹어요","장난치며 먹어요"],"먹을 만큼만 담아요."),
+  qa("👟","신발을 벗고 들어가는 곳에서는 어떻게 해야 할까요?","신발을 가지런히 놓아요",["던져 놓아요","문 앞에 흩어 놓아요","신고 들어가요"],"신발을 가지런히 놓아요.")],
 musicInstrument:[
   qa("🎹","건반을 눌러 소리를 내는 악기는?","피아노",["기타","북","나팔"],"흰 건반과 검은 건반이 있어요."),
   qa("🎸","줄을 튕겨 소리를 내는 악기는?","기타",["피아노","북","나팔"],"여섯 줄을 손가락으로 튕겨요."),
@@ -3381,7 +3586,15 @@ musicInstrument:[
   qa("🎤","노래할 때 목소리를 크게 해 주는 것은?","마이크",["북","기타","나팔"],"목소리가 크게 울려요."),
   qa("🔔","흔들면 딸랑딸랑 소리가 나는 것은?","종",["피아노","바이올린","북"],"흔들어서 소리를 내요."),
   qa("🪈","구멍을 막고 입으로 불어 소리를 내는 악기는?","피리",["기타","북","피아노"],"구멍을 막고 불어요."),
-  qa("🪗","양쪽을 늘였다 줄였다 하는 악기는?","아코디언",["피아노","북","기타"],"바람을 넣고 빼며 소리를 내요.",1)],
+  qa("🪗","양쪽을 늘였다 줄였다 하는 악기는?","아코디언",["피아노","북","기타"],"바람을 넣고 빼며 소리를 내요.",1),
+  qa("🎷","입으로 불고 손가락으로 구멍을 막는 금빛 악기는?","색소폰",["피아노","북","기타","바이올린","종"],"색소폰은 금빛으로 반짝여요."),
+  qa("🪇","흔들어서 소리를 내는 악기는?","마라카스",["피아노","기타","나팔","바이올린"],"흔들흔들 소리를 내요."),
+  qa("🥁","북을 세게 치면 소리는 어떻게 될까요?","커져요",["작아져요","사라져요","색이 바뀌어요"],"세게 치면 큰 소리가 나요."),
+  qa("🎹","피아노 건반을 오른쪽으로 갈수록 소리는 어떻게 될까요?","높아져요",["낮아져요","같아요","사라져요"],"오른쪽 건반이 높은 소리예요.",1),
+  qa("🎵","음악을 들으며 몸을 움직이는 것은?","춤",["잠자기","밥 먹기","책 읽기","그림 그리기"],"음악에 맞춰 춤을 춰요."),
+  qa("🔔","종소리는 어떻게 울릴까요?","딸랑딸랑",["둥둥","빵빠레","쾅쾅","삐뽀삐뽀"],"딸랑딸랑 울려요."),
+  qa("🪈","피리를 불 때 손가락으로 막는 것은?","구멍",["줄","건반","북면","활"],"구멍을 막고 불어요."),
+  qa("🎻","바이올린을 켤 때 쓰는 긴 막대는?","활",["숟가락","연필","지팡이"],"활로 줄을 문질러요.")],
 codingCondition:[
   qa("☔","비가 오면 무엇을 써야 할까요?","우산",["선글라스","수영복","썰매"],"비를 막아 주는 것이에요.",0,"비올때우산"),
   qa("🚦","신호등이 빨간불이면 어떻게 해야 할까요?","멈춰요",["건너요","뛰어요","춤춰요"],"초록불이 될 때까지 기다려요.",0,"신호등"),
@@ -3391,7 +3604,15 @@ codingCondition:[
   qa("🍎","배가 고프면 어떻게 해야 할까요?","밥을 먹어요",["잠을 자요","뛰어요","노래해요"],"맛있게 먹고 힘을 내요."),
   qa("🧊","얼음을 만지면 손이 어떻게 될까요?","차가워요",["뜨거워요","간지러워요","졸려요"],"얼음은 차가워요."),
   qa("🚪","문이 닫혀 있으면 어떻게 해야 할까요?","열어요",["잠을 자요","뛰어요","노래해요"],"손잡이를 돌려 열어요."),
-  qa("☀️","아침에 해가 뜨면 무엇을 할까요?","일어나요",["잠자리에 들어요","꿈을 꿔요","밤을 새워요"],"해가 뜨면 일어나요.")],
+  qa("☀️","아침에 해가 뜨면 무엇을 할까요?","일어나요",["잠자리에 들어요","꿈을 꿔요","밤을 새워요"],"해가 뜨면 일어나요."),
+  qa("🌧️","우산이 없는데 비가 오면 어떻게 해야 할까요?","비를 피할 곳으로 가요",["물웅덩이에서 뛰어요","하늘을 봐요","신발을 벗어요"],"비를 피해서 기다려요."),
+  qa("🔦","어두운 곳에서 길을 찾으려면 무엇을 켤까요?","손전등",["선글라스","모자","우산"],"손전등으로 길을 밝혀요."),
+  qa("🧊","아이스크림을 밖에 오래 두면 어떻게 될까요?","녹아요",["얼어요","커져요","단단해져요"],"더우면 녹아 버려요."),
+  qa("🌱","화분에 물을 주지 않으면 어떻게 될까요?","식물이 시들어요",["꽃이 활짝 펴요","키가 쑥 커져요","열매가 열려요"],"식물은 물이 필요해요."),
+  qa("🚦","횡단보도에서 초록불이 켜지면 어떻게 해야 할까요?","좌우를 보고 건너요",["눈을 감고 건너요","뒤로 건너요","앉아서 건너요"],"좌우를 보고 건너요."),
+  qa("📱","휴대폰 화면이 꺼지면 먼저 어떻게 해야 할까요?","충전이 됐는지 봐요",["물에 넣어요","던져요","흔들어요"],"충전이 됐는지 봐요."),
+  qa("🍞","빵을 오븐에 오래 구우면 어떻게 될까요?","타요",["얼어요","커져요","색이 하얘져요"],"오래 구우면 타 버려요."),
+  qa("❄️","눈이 많이 오면 길은 어떻게 될까요?","미끄러워요",["뜨거워져요","색이 바뀌어요","넓어져요"],"눈길은 미끄러워 조심해요.")],
 worldJob:[
   qa("🧑‍🚒","불을 끄는 사람은?","소방관",["의사","경찰","선생님"],"소방차를 타고 달려가요.",0,"소방"),
   qa("👩‍⚕️","아픈 사람을 치료하는 사람은?","의사",["요리사","가수","농부"],"병원에서 만날 수 있어요."),
@@ -3401,7 +3622,16 @@ worldJob:[
   qa("🧑‍🌾","밭에서 농사를 짓는 사람은?","농부",["어부","요리사","가수"],"채소와 곡식을 길러요."),
   qa("🧑‍⚕️","병원에서 의사를 돕는 사람은?","간호사",["요리사","가수","농부"],"아픈 사람을 돌봐요."),
   qa("📮","편지를 집까지 배달하는 사람은?","우체부",["소방관","경찰","선생님"],"편지를 집까지 가져다줘요."),
-  qa("🧑‍🎨","그림을 그리는 사람은?","화가",["어부","목수","운전사"],"물감으로 그림을 그려요.")],
+  qa("🧑‍🎨","그림을 그리는 사람은?","화가",["어부","목수","운전사"],"물감으로 그림을 그려요."),
+  qa("🧑‍✈️","비행기를 운전하는 사람은?","조종사",["선장","기관사","운전기사"],"하늘을 나는 비행기를 몰아요."),
+  qa("🚀","우주로 가는 사람은?","우주비행사",["소방관","경찰","요리사","농부"],"로켓을 타고 우주로 가요."),
+  qa("🧑‍🔬","실험을 하고 연구하는 사람은?","과학자",["화가","가수","운동선수","미용사"],"궁금한 것을 실험해요."),
+  qa("💇","머리를 예쁘게 다듬어 주는 사람은?","미용사",["의사","선생님","우체부","목수"],"머리를 자르고 다듬어요."),
+  qa("🧑‍🔧","자동차를 고치는 사람은?","정비사",["농부","어부","가수","화가"],"고장 난 차를 고쳐요."),
+  qa("🐶","동물을 치료하는 사람은?","수의사",["간호사","농부","요리사","선생님"],"아픈 동물을 돌봐요."),
+  qa("🏊","물에 빠진 사람을 구하는 사람은?","인명구조원",["요리사","가수","화가","농부"],"수영장과 바다를 지켜요."),
+  qa("📚","도서관에서 책을 정리하는 사람은?","사서",["의사","경찰","요리사","농부"],"책을 찾아 주는 일을 해요."),
+  qa("🧑‍🎤","노래를 부르는 사람은?","가수",["화가","요리사","농부","어부"],"무대에서 노래를 불러요.")],
 worldPlace:[
   qa("📚","책을 빌릴 수 있는 곳은?","도서관",["병원","시장","공원"],"조용히 책을 읽는 곳이에요.",0,"도서관"),
   qa("🏥","아플 때 가는 곳은?","병원",["도서관","공원","시장"],"의사와 간호사가 있어요."),
@@ -3411,7 +3641,27 @@ worldPlace:[
   qa("🚒","소방차가 있는 곳은?","소방서",["경찰서","병원","도서관"],"불이 나면 출동해요.",0,"소방"),
   qa("🌳","나무와 꽃이 많고 놀 수 있는 곳은?","공원",["병원","은행","우체국"],"산책하고 놀 수 있어요."),
   qa("🐠","물고기를 구경할 수 있는 곳은?","수족관",["도서관","시장","학교"],"큰 물통 속 물고기를 봐요."),
-  qa("🍞","빵을 살 수 있는 곳은?","빵집",["병원","소방서","경찰서"],"맛있는 빵 냄새가 나요.")],
+  qa("🍞","빵을 살 수 있는 곳은?","빵집",["병원","소방서","경찰서"],"맛있는 빵 냄새가 나요."),
+  qa("🦁","동물을 구경할 수 있는 곳은?","동물원",["도서관","시장","병원","우체국"],"사자와 코끼리를 볼 수 있어요."),
+  qa("🎢","놀이기구를 탈 수 있는 곳은?","놀이공원",["도서관","병원","시장","학교"],"회전목마를 탈 수 있어요."),
+  qa("🏖️","모래놀이와 수영을 할 수 있는 곳은?","바닷가",["산꼭대기","도서관","시장","병원"],"모래와 바다가 있어요."),
+  qa("🏟️","운동 경기를 보는 곳은?","경기장",["도서관","시장","병원","우체국"],"넓은 운동장에서 경기를 해요."),
+  qa("🚉","기차를 타는 곳은?","기차역",["공항","항구","병원","학교"],"기차가 서는 곳이에요."),
+  qa("✈️","비행기를 타는 곳은?","공항",["기차역","항구","시장","학교"],"비행기가 뜨고 내리는 곳이에요."),
+  qa("🚢","배를 타는 곳은?","항구",["공항","기차역","병원","도서관"],"배가 드나드는 곳이에요."),
+  qa("🏕️","텐트를 치고 자는 곳은?","캠핑장",["도서관","병원","시장","학교"],"자연 속에서 자는 곳이에요."),
+  qa("🎬","영화를 보는 곳은?","영화관",["시장","병원","우체국","소방서"],"큰 화면으로 영화를 봐요.")],
+worldKorea:[
+  qa("🇰🇷","우리나라 국기의 이름은?","태극기",["무궁화","한복","김치","아리랑"],"태극 문양이 그려져 있어요."),
+  qa("🌸","우리나라를 대표하는 꽃은?","무궁화",["벚꽃","장미","해바라기","튤립"],"무궁화는 우리나라 꽃이에요."),
+  qa("👘","우리나라 전통 옷은?","한복",["양복","운동복","잠옷","수영복"],"명절에 한복을 입어요."),
+  qa("🥬","배추로 담그는 우리나라 음식은?","김치",["피자","햄버거","스파게티","초밥"],"배추를 양념에 절여 담가요."),
+  qa("🏙️","우리나라 수도는 어디일까요?","서울",["부산","인천","대구","광주"],"서울은 우리나라 수도예요."),
+  qa("🎵","우리나라를 대표하는 노래는?","아리랑",["학교종","나비야","곰 세 마리","생일 축하"],"아리랑 아리랑 노래해요."),
+  qa("🏯","옛날 임금님이 살던 집은?","궁궐",["아파트","오두막","텐트","동굴"],"궁궐은 크고 화려해요."),
+  qa("🥁","우리나라 전통 악기는?","장구",["피아노","기타","바이올린","나팔"],"장구를 두드려 소리를 내요."),
+  qa("🍚","설날에 먹는 떡국은 무엇으로 만들까요?","가래떡",["빵","국수","밥","감자"],"가래떡을 썰어 끓여요."),
+  qa("🎎","추석에 먹는 반달 모양 떡은?","송편",["인절미","백설기","가래떡","찹쌀떡"],"송편은 반달 모양이에요.")],
 worldVehicle:[
   qa("✈️","하늘을 나는 탈것은?","비행기",["배","기차","자전거"],"날개로 하늘을 날아요."),
   qa("🚢","바다를 다니는 탈것은?","배",["비행기","자동차","기차"],"물 위에 떠서 가요.",0,"배타기"),
@@ -3421,7 +3671,16 @@ worldVehicle:[
   qa("🚀","우주로 가는 탈것은?","로켓",["비행기","배","자동차"],"별나라까지 날아가요."),
   qa("🚌","많은 사람이 함께 타는 큰 차는?","버스",["자전거","배","비행기"],"정류장에서 타고 내려요."),
   qa("🚑","아픈 사람을 병원으로 데려가는 차는?","구급차",["소방차","경찰차","버스"],"삐뽀삐뽀 달려가요."),
-  qa("⛵","돛에 바람을 받아 물 위를 가는 것은?","돛단배",["기차","자동차","자전거"],"바람이 불어 가요.",0,"배타기")],
+  qa("⛵","돛에 바람을 받아 물 위를 가는 것은?","돛단배",["기차","자동차","자전거"],"바람이 불어 가요.",0,"배타기"),
+  qa("🚓","경찰이 타는 차는?","경찰차",["소방차","구급차","버스","택시"],"경찰차가 순찰을 돌아요."),
+  qa("🚒","불을 끄러 가는 차는?","소방차",["경찰차","구급차","버스","기차"],"소방차가 물을 뿌려요."),
+  qa("🚕","손님을 태우고 목적지까지 가는 차는?","택시",["소방차","경찰차","구급차"],"택시는 가고 싶은 곳까지 데려다줘요."),
+  qa("🛴","한 발로 밀며 타는 것은?","킥보드",["자전거","자동차","버스","기차"],"발로 밀면서 타요."),
+  qa("🚜","밭을 가는 기계는?","트랙터",["자동차","버스","기차","비행기"],"트랙터가 밭을 갈아요."),
+  qa("🚛","짐을 실어 나르는 큰 차는?","트럭",["택시","경찰차","자전거","버스"],"트럭에 짐을 가득 실어요."),
+  qa("🛶","노를 저어 가는 작은 배는?","카누",["비행기","기차","자동차","버스"],"노를 저어 물 위를 가요."),
+  qa("🚡","산 위로 줄을 타고 오르는 것은?","케이블카",["기차","버스","비행기","배"],"줄에 매달려 산을 올라요."),
+  qa("🏍️","두 바퀴에 엔진이 달린 탈것은?","오토바이",["자전거","자동차","버스","기차"],"엔진 소리를 내며 달려요.")],
 storyEmotion:[
   qa("🎁","생일 선물을 받았어요. 어떤 기분일까요?","기뻐요",["슬퍼요","화나요","무서워요"],"선물을 받으면 마음이 환해져요."),
   qa("😢","친구와 헤어지게 됐어요. 어떤 기분일까요?","슬퍼요",["기뻐요","졸려요","놀라요"],"눈물이 날 것 같은 기분이에요."),
@@ -3433,12 +3692,34 @@ storyEmotion:[
   qa("🤗","엄마가 꼭 안아 줬어요. 어떤 기분일까요?","행복해요",["무서워요","화나요","졸려요"],"마음이 따뜻해져요."),
   qa("🎢","놀이기구를 타요. 어떤 기분일까요?","가슴이 두근거려요",["졸려요","슬퍼요","배고파요"],"신나고 조금 무서워요."),
   qa("🐶","강아지가 꼬리를 흔들며 달려와요. 어떤 기분일까요?","반가워요",["화나요","무서워요","졸려요"],"만나서 반가운 기분이에요."),
-  qa("🌧️","소풍 가는 날 비가 와요. 어떤 기분일까요?","아쉬워요",["기뻐요","신나요","행복해요"],"소풍을 못 가서 아쉬워요.")]
+  qa("🌧️","소풍 가는 날 비가 와요. 어떤 기분일까요?","아쉬워요",["기뻐요","신나요","행복해요"],"소풍을 못 가서 아쉬워요."),
+  qa("🤒","열이 나고 몸이 아파요. 어떤 기분일까요?","힘들어요",["기뻐요","신나요","행복해요","반가워요"],"푹 쉬어야 해요."),
+  qa("🎨","그림을 다 그려서 칭찬받았어요. 어떤 기분일까요?","뿌듯해요",["슬퍼요","무서워요","졸려요","화나요"],"칭찬받으면 마음이 뿌듯해요."),
+  qa("🧩","퍼즐을 혼자 다 맞췄어요. 어떤 기분일까요?","자랑스러워요",["아쉬워요","무서워요","졸려요","슬퍼요"],"혼자 해내서 자랑스러워요."),
+  qa("⛈️","천둥소리가 크게 났어요. 어떤 기분일까요?","깜짝 놀라요",["졸려요","배고파요","심심해요","행복해요"],"큰 소리에 깜짝 놀라요."),
+  qa("🎁","친구가 내 생일을 잊어버렸어요. 어떤 기분일까요?","서운해요",["기뻐요","신나요","반가워요","행복해요"],"마음이 서운해요."),
+  qa("🏃","달리기에서 넘어졌어요. 어떤 기분일까요?","아프고 속상해요",["신나요","기뻐요","행복해요","반가워요"],"넘어지면 아프고 속상해요."),
+  qa("🐱","고양이가 다가와 몸을 비벼요. 어떤 기분일까요?","마음이 따뜻해요",["무서워요","화나요","졸려요","슬퍼요"],"고양이가 사랑스러워요."),
+  qa("📚","처음 보는 책을 펼쳤어요. 어떤 기분일까요?","궁금해요",["졸려요","화나요","무서워요","슬퍼요"],"무슨 이야기일지 궁금해요.")],
+storyTale:[
+  qa("🐢","토끼와 경주해서 이긴 동물은?","거북이",["여우","곰","사자","돼지"],"천천히 꾸준히 걸어 이겼어요."),
+  qa("🐷","아기 돼지 삼형제의 집을 부수려 한 동물은?","늑대",["여우","곰","호랑이","사자"],"늑대가 후 하고 불었어요."),
+  qa("🍎","백설공주가 먹은 과일은?","사과",["바나나","포도","딸기","귤"],"빨간 사과를 먹었어요."),
+  qa("🎃","신데렐라가 타고 무도회에 간 것은?","호박 마차",["자동차","기차","배","자전거"],"호박이 마차로 변했어요."),
+  qa("🫘","잭이 타고 하늘로 올라간 것은?","콩나무",["사다리","로켓","풍선","계단"],"콩나무가 하늘까지 자랐어요."),
+  qa("🐸","개구리 왕자 이야기에서 공주가 떨어뜨린 것은?","황금 공",["반지","신발","왕관","책"],"황금 공이 연못에 빠졌어요."),
+  qa("👠","신데렐라가 무도회에 두고 온 것은?","유리 구두",["모자","장갑","가방","우산"],"유리 구두 한 짝을 두고 왔어요."),
+  qa("🪓","나무꾼이 연못에 떨어뜨린 것은?","도끼",["망치","톱","삽","빗자루"],"도끼가 연못에 빠졌어요."),
+  qa("🌞","해님 달님이 된 남매를 쫓은 동물은?","호랑이",["늑대","여우","곰","사자"],"호랑이가 남매를 쫓았어요."),
+  qa("🐰","달에서 떡방아를 찧는 동물은?","토끼",["곰","여우","돼지","고양이"],"달토끼가 떡방아를 찧어요.")]
 };
 var OPPOSITES=[["크다","작다"],["빠르다","느리다"],["높다","낮다"],["길다","짧다"],
   ["무겁다","가볍다"],["밝다","어둡다"],["뜨겁다","차갑다"],["많다","적다"],
   ["열다","닫다"],["웃다","울다"],["앞","뒤"],["위","아래"],["안","밖"],["새것","헌것"],
-  ["넓다","좁다"],["두껍다","얇다"]];
+  ["넓다","좁다"],["두껍다","얇다"],["가깝다","멀다"],["쉽다","어렵다"],
+  ["깨끗하다","더럽다"],["조용하다","시끄럽다"],["부드럽다","딱딱하다"],
+  ["춥다","덥다"],["배고프다","배부르다"],["앉다","일어서다"],
+  ["들어가다","나가다"],["먼저","나중"]];
 var SENTENCES=[
   {e:"🐰",s:"토끼가 당근을 먹어요.",q:"누가 당근을 먹나요?",a:"토끼",ds:["당근","여우","곰"]},
   {e:"🐶",s:"강아지가 공을 물고 달려요.",q:"강아지가 물고 있는 것은?",a:"공",ds:["집","나무","신발"]},
@@ -3449,7 +3730,19 @@ var SENTENCES=[
   {e:"🐢",s:"거북이가 천천히 걸어 토끼를 이겼어요.",q:"이긴 동물은 누구일까요?",a:"거북이",ds:["토끼","여우","곰"]},
   {e:"🌱",s:"씨앗에 물을 주자 새싹이 났어요.",q:"먼저 한 일은 무엇일까요?",a:"물 주기",ds:["꽃 피기","열매 맺기","새싹 나기"]},
   {e:"🎂",s:"생일 케이크에 초가 다섯 개 꽂혀 있어요.",q:"초는 몇 개일까요?",a:"다섯 개",ds:["세 개","네 개","여섯 개"]},
-  {e:"📖",s:"동화책을 읽고 잠이 들었어요.",q:"자기 전에 한 일은?",a:"책 읽기",ds:["밥 먹기","뛰기","노래하기"]}];
+  {e:"📖",s:"동화책을 읽고 잠이 들었어요.",q:"자기 전에 한 일은?",a:"책 읽기",ds:["밥 먹기","뛰기","노래하기"]},
+  {e:"🐸",s:"개구리가 연잎 위에 앉았어요.",q:"개구리는 어디에 앉았나요?",a:"연잎 위",ds:["물속","나무 위","바위 아래","꽃 속","지붕 위"]},
+  {e:"🍓",s:"딸기가 빨갛게 익었어요.",q:"딸기는 무슨 색으로 익었나요?",a:"빨간색",ds:["파란색","초록색","노란색","보라색","검은색"]},
+  {e:"🚲",s:"지호가 자전거를 타고 공원에 갔어요.",q:"지호는 무엇을 타고 갔나요?",a:"자전거",ds:["버스","기차","배","비행기","자동차"]},
+  {e:"🐝",s:"벌이 꽃에서 꿀을 모았어요.",q:"벌이 모은 것은 무엇일까요?",a:"꿀",ds:["물","씨앗","나뭇잎","돌","모래"]},
+  {e:"🌙",s:"달이 구름 뒤에 숨었어요.",q:"달은 어디에 숨었나요?",a:"구름 뒤",ds:["나무 뒤","집 뒤","산 뒤","바다 속","꽃 속"]},
+  {e:"🧸",s:"인형을 안고 잠이 들었어요.",q:"무엇을 안고 잤나요?",a:"인형",ds:["책","공","우산","신발","가방"]},
+  {e:"🍰",s:"케이크를 친구와 나누어 먹었어요.",q:"누구와 나누어 먹었나요?",a:"친구",ds:["동생","선생님","할머니","아빠","엄마"]},
+  {e:"🐢",s:"거북이가 바다로 헤엄쳐 갔어요.",q:"거북이는 어디로 갔나요?",a:"바다",ds:["산","숲","하늘","땅속","집"]},
+  {e:"🎈",s:"풍선이 하늘 높이 날아갔어요.",q:"풍선은 어디로 날아갔나요?",a:"하늘",ds:["바다","땅속","나무 아래","집 안","물속"]},
+  {e:"🐦",s:"새가 아침에 노래를 불렀어요.",q:"새는 언제 노래했나요?",a:"아침",ds:["밤","저녁","어제","내일","겨울"]},
+  {e:"🍎",s:"사과를 씻어서 껍질을 깎았어요.",q:"먼저 한 일은 무엇일까요?",a:"사과 씻기",ds:["껍질 깎기","사과 먹기","씨앗 심기","주스 만들기"]},
+  {e:"🚌",s:"버스를 타고 할머니 집에 갔어요.",q:"어디에 갔나요?",a:"할머니 집",ds:["학교","병원","시장","공원","도서관"]}];
 var STORY_SEQS=[
   [["🌰","씨앗 심기"],["💧","물 주기"],["🌱","새싹 나기"],["🌸","꽃 피기"],["🍎","열매 맺기"]],
   [["🥚","알"],["🐛","애벌레"],["🌿","번데기"],["🦋","나비 되기"]],
@@ -3459,20 +3752,40 @@ var STORY_SEQS=[
   [["🐣","병아리"],["🐥","어린 닭"],["🐔","닭 되기"],["🥚","알 낳기"]],
   [["❄️","눈 내리기"],["⛄","눈사람 만들기"],["☀️","햇빛 쬐기"],["💧","눈 녹기"]],
   [["🌰","도토리 줍기"],["🐿️","다람쥐가 모으기"],["🏠","집에 숨기기"],["😋","맛있게 먹기"]],
-  [["🎨","물감 짜기"],["🖌️","붓에 묻히기"],["🖼️","그림 그리기"],["🌬️","말리기"]]];
+  [["🎨","물감 짜기"],["🖌️","붓에 묻히기"],["🖼️","그림 그리기"],["🌬️","말리기"]],
+  [["🥚","알 낳기"],["🫧","올챙이 되기"],["🦵","다리 나기"],["🐸","꼬리 짧아지기"],["🪷","개구리 되기"]],
+  [["🌾","밀 키우기"],["⚙️","밀 갈기"],["🥣","반죽하기"],["🔥","오븐에 굽기"],["🍞","빵 완성"]],
+  [["🌰","씨앗 심기"],["🌱","새싹 나기"],["🌿","줄기 자라기"],["🌼","꽃봉오리 맺기"],["🌻","해바라기 피기"]],
+  [["🚀","로켓 타기"],["🔥","로켓 발사"],["🌌","우주 도착"],["⭐","별 구경하기"],["🌍","지구로 돌아오기"]],
+  [["💌","초대장 보내기"],["🧑‍🤝‍🧑","친구 오기"],["🕯️","촛불 켜기"],["🙏","소원 빌기"],["🍰","케이크 먹기"]],
+  [["🩱","수영복 입기"],["🏰","모래성 쌓기"],["🏊","물놀이하기"],["🐚","조개 줍기"],["🏠","집에 가기"]],
+  [["🌸","꽃 피기"],["🍏","작은 열매 맺기"],["🍎","사과 익기"],["🧺","사과 따기"],["😋","맛있게 먹기"]],
+  [["🌸","꽃 찾기"],["🐝","꿀 모으기"],["🏠","벌집으로 가기"],["🍯","꿀 저장하기"],["😋","꿀 맛보기"]],
+  [["❄️","첫눈 내리기"],["⛄","눈사람 만들기"],["🛷","썰매 타기"],["🧣","목도리 두르기"],["☕","따뜻한 코코아 마시기"]]];
 var WORDCHAINS=[
   {w:"사과",next:"과자",ds:["바나나","포도","우유","토끼"]},
   {w:"바나나",next:"나비",ds:["사과","토끼","기차","우산"]},
-  {w:"토끼",next:"기차",ds:["나비","사과","우산","바다"]},
+  {w:"나비",next:"비행기",ds:["사과","토끼","우산","바다"]},
   {w:"우산",next:"산토끼",ds:["바다","강","하늘","구름"]},
   {w:"포도",next:"도토리",ds:["사과","바나나","토끼","기차"]},
   {w:"학교",next:"교실",ds:["병원","시장","공원","바다"]},
   {w:"바다",next:"다리",ds:["산","강","호수","구름"]},
   {w:"무지개",next:"개미",ds:["고양이","토끼","곰","여우"]},
   {w:"햄버거",next:"거북이",ds:["토끼","여우","곰","사자"]},
-  {w:"기차",next:"차표",ds:["배","비행기","자전거","버스"]}];
+  {w:"기차",next:"차표",ds:["배","비행기","자전거","버스"]},
+  {w:"수박",next:"박수",ds:["사과","토끼","우산","바다","기차"]},
+  {w:"딸기",next:"기린",ds:["사과","바나나","우산","바다","포도"]},
+  {w:"오리",next:"리본",ds:["사과","토끼","기차","우산","바다"]},
+  {w:"모자",next:"자동차",ds:["바나나","토끼","바다","기차","포도"]},
+  {w:"신발",next:"발자국",ds:["사과","토끼","우산","기차","바다"]},
+  {w:"연필",next:"필통",ds:["사과","바나나","바다","우산","토끼"]},
+  {w:"미술",next:"술래",ds:["사과","토끼","기차","바다","우산"]},
+  {w:"노래방",next:"방울",ds:["사과","토끼","우산","기차","바다"]},
+  {w:"강아지",next:"지렁이",ds:["사과","바나나","우산","바다","토끼"]},
+  {w:"고양이",next:"이불",ds:["사과","토끼","기차","우산","바다"]}];
 var INSTRUMENTS=[["🎹","피아노"],["🎸","기타"],["🥁","북"],["🎺","나팔"],
-  ["🎻","바이올린"],["🪗","아코디언"],["🎤","마이크"],["🔔","종"]];
+  ["🎻","바이올린"],["🪗","아코디언"],["🎤","마이크"],["🔔","종"],
+  ["🎷","색소폰"],["🪈","피리"],["🪇","마라카스"]];
 var CODING_BUGS=[
   {t:"양치하기",steps:["칫솔에 치약 짜기","이 닦기","물로 헹구기","신발 신기"],wrong:3},
   {t:"케이크 만들기",steps:["반죽 섞기","오븐에 굽기","수영하기","촛불 꽂기"],wrong:2},
@@ -3482,16 +3795,55 @@ var CODING_BUGS=[
   {t:"로봇 춤추기",steps:["로봇 켜기","음악 틀기","춤추기","물 마시기"],wrong:3},
   {t:"손 씻기",steps:["물 틀기","비누 칠하기","손 문지르기","모자 쓰기"],wrong:3},
   {t:"우유 마시기",steps:["컵 꺼내기","우유 따르기","신발 신기","우유 마시기"],wrong:2},
-  {t:"책 읽기",steps:["책 펼치기","그림 보기","글자 읽기","양치하기"],wrong:3}];
+  {t:"책 읽기",steps:["책 펼치기","그림 보기","글자 읽기","양치하기"],wrong:3},
+  {t:"자전거 타기",steps:["헬멧 쓰기","자전거 타기","물속에서 헤엄치기","집에 오기"],wrong:2},
+  {t:"목욕하기",steps:["물 받기","옷 입고 물에 들어가기","몸 씻기","수건으로 닦기"],wrong:1},
+  {t:"밥 짓기",steps:["쌀 씻기","물 넣기","밥솥 켜기","신발 신기"],wrong:3},
+  {t:"눈사람 만들기",steps:["눈 굴리기","몸 쌓기","당근 코 꽂기","수영하기"],wrong:3},
+  {t:"김밥 말기",steps:["김 펴기","밥 올리기","돌돌 말기","양치하기"],wrong:3},
+  {t:"비 오는 날",steps:["장화 신기","우산 펴기","선글라스 끼기","집에 오기"],wrong:2},
+  {t:"생일 파티",steps:["케이크 놓기","촛불 켜기","노래 부르기","잠자기"],wrong:3}];
 var CODING_SEQS=[
-  [["🍞","빵 놓기"],["🧀","치즈 올리기"],["🥬","채소 올리기"],["🍞","빵 덮기"]],
-  [["🤖","로봇 켜기"],["🎵","음악 틀기"],["💃","춤추기"],["🔌","로봇 끄기"]],
-  [["🌰","씨앗 심기"],["💧","물 주기"],["☀️","햇빛 쬐기"],["🌱","새싹 자라기"]],
-  [["🪥","칫솔 들기"],["🧴","치약 짜기"],["😁","이 닦기"],["💧","물로 헹구기"]],
-  [["🚪","문 열기"],["👟","신발 신기"],["🎒","가방 메기"],["🏫","학교 가기"]],
-  [["🍚","밥 담기"],["🥄","숟가락 들기"],["😋","맛있게 먹기"],["🍽️","그릇 치우기"]],
-  [["🛁","물 받기"],["🧼","비누 칠하기"],["🚿","물로 헹구기"],["🧖","수건으로 닦기"]],
-  [["🌙","잠옷 입기"],["🪥","양치하기"],["📖","책 읽기"],["😴","잠자기"]]];
+  [["🍞","빵 놓기"],["🧀","치즈 올리기"],["🥬","채소 올리기"],["🍞","빵 덮기"],["😋","맛있게 먹기"]],
+  [["🤖","로봇 켜기"],["🎵","음악 틀기"],["💃","춤추기"],["👋","인사하기"],["🔌","로봇 끄기"]],
+  [["🌰","씨앗 심기"],["💧","물 주기"],["☀️","햇빛 쬐기"],["🌱","새싹 자라기"],["🌸","꽃 피기"]],
+  [["🥤","컵에 물 받기"],["🪥","칫솔 들기"],["🧴","치약 짜기"],["😁","이 닦기"],["💧","물로 헹구기"]],
+  [["🌅","일어나기"],["👟","신발 신기"],["🎒","가방 메기"],["🚪","문 열기"],["🏫","학교 가기"]],
+  [["🖐️","손 씻기"],["🍚","밥 담기"],["🥄","숟가락 들기"],["😋","맛있게 먹기"],["🍽️","그릇 치우기"]],
+  [["🛁","물 받기"],["👕","옷 벗기"],["🧼","비누 칠하기"],["🚿","물로 헹구기"],["🧖","수건으로 닦기"]],
+  [["🌙","잠옷 입기"],["🪥","양치하기"],["📖","책 읽기"],["🛏️","이불 펴기"],["😴","잠자기"]],
+  [["🤖","로봇 켜기"],["🧹","방 돌아다니기"],["🌀","먼지 빨아들이기"],["🔌","충전기로 가기"],["💤","로봇 끄기"]],
+  [["🪣","물통 들기"],["🚰","물 받기"],["🪴","화분으로 가기"],["💧","물 주기"],["🪣","물통 놓기"]],
+  [["🍊","과일 씻기"],["🔪","어른과 자르기"],["🥣","믹서에 넣기"],["🌀","갈기"],["🥤","컵에 따르기"]],
+  [["📚","책 고르기"],["📖","책 펼치기"],["🖼️","그림 보기"],["🔤","글자 읽기"],["📕","책 덮기"]],
+  [["🐶","목줄 채우기"],["🚪","문 열기"],["🚶","산책하기"],["💧","물 마시기"],["🏠","집에 오기"]],
+  [["✉️","편지 쓰기"],["📩","봉투에 넣기"],["🏷️","우표 붙이기"],["📮","우체통에 넣기"],["🏠","배달되기"]]];
+var LIFE_SEQS=[
+  [["🌅","일어나기"],["🧼","세수하기"],["🍚","아침 먹기"],["🪥","양치하기"],["🎒","유치원 가기"]],
+  [["🖐️","손 씻기"],["🍚","점심 먹기"],["🪥","양치하기"],["😴","낮잠 자기"],["🌞","일어나기"]],
+  [["🏠","집에 오기"],["🍽️","저녁 먹기"],["🛁","목욕하기"],["📖","책 읽기"],["😴","잠자기"]],
+  [["😴","늦잠 자기"],["🥞","아침 먹기"],["🛝","공원에서 놀기"],["🛁","목욕하기"],["🌙","잠자기"]],
+  [["🍱","도시락 싸기"],["🎒","가방 메기"],["🚌","버스 타기"],["🧺","공원에서 먹기"],["🏠","집에 오기"]],
+  [["🏥","접수하기"],["👩‍⚕️","의사 만나기"],["💊","약 받기"],["🥄","약 먹기"],["🛏️","집에서 쉬기"]],
+  [["🧺","장바구니 들기"],["🥕","채소 고르기"],["💰","돈 내기"],["🏠","집에 오기"],["🧺","장 본 것 정리하기"]],
+  [["☂️","우산 챙기기"],["🥾","장화 신기"],["💧","물웅덩이 피하기"],["🏠","집에 오기"],["🌂","우산 말리기"]]];
+var THINK_PAIRS=[
+  ["🪥","칫솔","치약",["숟가락","연필","모자","공","책"]],
+  ["🔑","열쇠","자물쇠",["책","공","숟가락","모자","우산"]],
+  ["✏️","연필","지우개",["숟가락","모자","공","우산","신발"]],
+  ["👟","신발","양말",["우산","모자","공","책","연필"]],
+  ["☂️","우산","장화",["공","책","연필","숟가락","모자"]],
+  ["🧼","비누","수건",["공","연필","모자","책","우산"]],
+  ["🥄","숟가락","젓가락",["연필","공","모자","책","우산"]],
+  ["🪡","바늘","실",["숟가락","연필","공","모자","책"]],
+  ["🔨","망치","못",["붓","숟가락","책","공","모자"]],
+  ["🖌️","붓","물감",["숟가락","망치","공","모자","책"]],
+  ["🚲","자전거","헬멧",["공","책","숟가락","우산","연필"]],
+  ["🪮","빗","거울",["공","연필","숟가락","모자","책"]],
+  ["☕","컵","주전자",["연필","공","모자","책","우산"]],
+  ["📚","책","책가방",["숟가락","공","우산","모자","신발"]],
+  ["⚾","공","글러브",["연필","숟가락","모자","책","우산"]],
+  ["🧤","장갑","목도리",["공","책","연필","숟가락","우산"]]];
 var HANJA=[
   ["一","일","1","1️⃣"],["二","이","2","2️⃣"],["三","삼","3","3️⃣"],["四","사","4","4️⃣"],["五","오","5","5️⃣"],
   ["六","육","6","6️⃣"],["七","칠","7","7️⃣"],["八","팔","8","8️⃣"],["九","구","9","9️⃣"],["十","십","10","🔟"],
@@ -3502,16 +3854,21 @@ var HANJA=[
   ["馬","마","말","🐴"],["魚","어","물고기","🐠"],["鳥","조","새","🐦"],["花","화","꽃","🌸"],["雨","우","비","🌧️"],
   ["雪","설","눈송이","❄️"],["風","풍","바람","🌬️"],["雲","운","구름","☁️"],["石","석","돌","🪨"],["田","전","밭","🌾"],
   ["力","력","힘","💪"],["手","수","손","✋"],["足","족","발","🦶"],["目","목","눈","👁️"],["口","구","입","👄"],
-  ["耳","이","귀","👂"],["心","심","마음","❤️"],["金","금","쇠","🥇"],["土","토","흙","🟫"],["林","림","수풀","🌲"]];
+  ["耳","이","귀","👂"],["心","심","마음","❤️"],["金","금","쇠","🥇"],["土","토","흙","🟫"],["林","림","수풀","🌲"],
+  ["東","동","동쪽","🌅"],["西","서","서쪽","🌇"],["南","남","남쪽","🧭"],["北","북","북쪽","⭐"],
+  ["春","춘","봄","🌸"],["夏","하","여름","☀️"],["秋","추","가을","🍂"],["冬","동","겨울","❄️"]];
 var COUNTRIES=[["🇰🇷","한국","서울"],["🇯🇵","일본","도쿄"],["🇺🇸","미국","워싱턴"],["🇨🇳","중국","베이징"],
   ["🇫🇷","프랑스","파리"],["🇬🇧","영국","런던"],["🇦🇺","호주","캔버라"],["🇨🇦","캐나다","오타와"],
-  ["🇩🇪","독일","베를린"],["🇮🇹","이탈리아","로마"]];
+  ["🇩🇪","독일","베를린"],["🇮🇹","이탈리아","로마"],["🇹🇭","태국","방콕"],
+  ["🇻🇳","베트남","하노이"],["🇪🇸","스페인","마드리드"],["🇳🇱","네덜란드","암스테르담"],
+  ["🇨🇭","스위스","베른"],["🇧🇷","브라질","브라질리아"]];
 function qaQ(subject, act, pool, lv){
   var cand=lv>=8?pool:pool.filter(function(x){return !x.hard;});
   if(!cand.length) cand=pool;
   var it=pick(cand);
+  /* 오답은 이 문제에 검증된 것만 써요. 다른 문제의 정답을 끌어오면
+     "물에 뜨는 것은?"에 얼음·스펀지처럼 또 다른 정답이 섞여요. */
   var ds=it.ds.slice();
-  pool.forEach(function(o){ if(o.a!==it.a && ds.indexOf(o.a)<0) ds.push(o.a); });
   return Q(subject,act,"choice",it.q,{
     display:'<div class="big-display">'+it.e+'</div>', concept:it.c||"",
     speak:it.q, hint:it.h||"그림을 천천히 살펴봐요.", label:it.q,
@@ -3564,7 +3921,7 @@ function clockSVG(h,m){
     '<circle cx="100" cy="100" r="8" fill="#e8a100"/></svg>';
 }
 function hanjaPool(lv){
-  return HANJA.slice(0,byLevel(lv,[8,10,12,16,20,24,32,40,46,50]));
+  return HANJA.slice(0,byLevel(lv,[10,12,14,18,22,26,34,42,50,58]));
 }
 
 var GEN={
@@ -3608,7 +3965,7 @@ hangul:{
       display:'<div class="big-letter" style="color:#ef6f92">'+v.c+'</div>',
       sub:lv<=5?"소리는 ‘"+v.name+"’예요 · "+v.e+" "+v.w:"소리는 ‘"+v.name+"’예요",
       speak:"모음 "+v.name+". 똑같은 글자를 찾아요.",
-      hint:"위에 있는 글자와 모양이 똑같은 것을 찾아요.",
+      hint:"글자 모양을 하나씩 비교해 봐요.",
       label:"모음 "+v.c+" 찾기",
       options:makeOpts({label:v.c},others.map(function(o){return{label:o.c};}),lv)});
   },
@@ -3739,6 +4096,21 @@ hangul:{
       zones:syl.map(function(sy,i){
         return {id:"z"+i,accept:"a"+i,acceptLabel:sy,label:(i+1)+"번째 글자",emoji:"✏️"};
       })});
+  },
+  syllable:function(lv){
+    var pool=WORDS.filter(function(w){
+      return lv<=2?w.w.length<=3:lv<=6?w.w.length<=4:true;
+    });
+    var w=pick(pool);
+    var ds=[1,2,3,4,5].filter(function(n){ return n!==w.w.length; });
+    return Q("hangul","syllable","choice","‘"+w.w+"’"+topicP(w.w).slice(w.w.length)+" 몇 글자일까요?",{
+      display:'<div class="big-display">'+w.e+'</div>'+
+        '<div class="jua" style="font-size:52px;text-align:center;color:#ef6f92">'+w.w+'</div>',
+      speak:topicP(w.w)+" 몇 글자일까요?",
+      hint:"글자를 하나씩 짚으며 세어 봐요.",
+      label:"글자 수: "+w.w, concept:"word:"+w.w,
+      options:makeOpts({label:w.w.length+"글자"},
+        ds.map(function(n){ return {label:n+"글자"}; }),lv)});
   }
 },
 math:{
@@ -3768,7 +4140,7 @@ math:{
     return Q("math","number","choice","숫자 "+objP(n)+" 찾아요",{
       display:'<div class="count-grid" style="font-size:'+(n>18?"clamp(30px,5vw,44px)":"clamp(40px,7vw,62px)")+'">'+
         Array(starN).fill("⭐").join("")+(n>30?'<span style="font-size:30px" class="jua">…</span>':"")+'</div>',
-      sub:"별이 "+n+"개 있어요",
+      sub:n>30?"숫자 모양을 잘 보고 찾아요":"별이 "+n+"개 있어요",
       speak:"숫자 "+objP(n)+" 찾아요.",
       hint:"숫자 모양을 잘 살펴봐요.",
       label:"숫자 "+n+" 찾기",
@@ -3870,14 +4242,21 @@ math:{
       nums:shuffle(nums), start:first, dir:desc?-1:1, step:step, len:len});
   },
   shape:function(lv){
-    var pool=SHAPES.slice(0,byLevel(lv,[5,6,7,8,9,10,11,11,11,11]));
+    var pool=SHAPES.slice(0,byLevel(lv,[5,6,7,8,9,10,11,12,13,13]));
     var s=pick(pool);
-    var others=sample(pool.filter(function(x){return x!==s;}),9);
+    /* 네모(정사각형)와 직사각형·마름모·사다리꼴은 모두 네모난 모양이라
+       한 문제에 함께 나오면 답이 두 개가 될 수 있어요 */
+    var quad=["square","rect","diamond","trapezoid"];
+    var others=sample(pool.filter(function(x){
+      if(x===s) return false;
+      if(quad.indexOf(s.id)>=0&&quad.indexOf(x.id)>=0) return false;
+      return true;
+    }),9);
     if(Math.random()<0.5){
       return Q("math","shape","choice","‘"+s.name+"’ 모양을 찾아요",{
         display:'<div class="jua" style="font-size:clamp(48px,8vw,72px);text-align:center;color:#4aa3e8">'+s.name+'</div>',
         speak:s.name+" 모양을 찾아요.",
-        hint:s.name==="동그라미"?"둥글둥글 굴러가는 모양이에요.":s.name==="세모"?"뾰족한 곳이 세 군데예요.":s.name==="네모"?"네모난 상자 같은 모양이에요.":"모양을 천천히 살펴봐요.",
+        hint:s.name==="동그라미"?"둥글둥글 굴러가는 모양이에요.":s.name==="세모"?"뾰족한 곳이 세 군데예요.":s.name==="네모"?"네모난 상자 같은 모양이에요.":s.name==="반달"?"반으로 자른 동그라미 같아요.":s.name==="물방울"?"물방울이 떨어지는 모양이에요.":"모양을 천천히 살펴봐요.",
         label:"도형 "+s.name,
         options:makeOpts({label:"",html:shapeSVG(s.id)},
           others.map(function(o){return{label:"",html:shapeSVG(o.id)};}),lv)});
@@ -3907,6 +4286,26 @@ math:{
       hint:(down?step+"씩 작아지는":""+step+"씩 커지는")+" 규칙이에요. 앞 수에서 생각해 봐요.",
       label:"수열 빈칸 ("+step+"씩)",
       options:numOpts(ans,lv,0,Math.max.apply(null,seq)+step*3+10)});
+  },
+  bond:function(lv){
+    var cap=byLevel(lv,[5,6,8,10,10,12,15,15,18,20]);
+    var total=3+rand(cap-2), a=1+rand(total-1), b=total-a;
+    var blankFirst=Math.random()<0.5, blank=blankFirst?a:b, known=blankFirst?b:a;
+    var item=pick(COUNT_ITEMS);
+    var visual=total<=15
+      ? '<div class="count-grid" style="font-size:clamp(36px,6vw,54px)">'+
+        (blankFirst?'<span class="jua" style="color:#ef6f92">?</span>':Array(a).fill(item).join(""))+
+        '<span class="jua" style="color:#4aa3e8">＋</span>'+
+        (blankFirst?Array(b).fill(item).join(""):'<span class="jua" style="color:#ef6f92">?</span>')+'</div>'
+      : "";
+    return Q("math","bond","choice",objP(total)+" 만들려면 "+withP(known)+" 얼마를 모아야 할까요?",{
+      display:visual+'<div class="eq">'+total+' = '+
+        (blankFirst?'<span class="qmark">?</span> ＋ '+b:a+' ＋ <span class="qmark">?</span>')+'</div>',
+      sub:"수를 두 덩어리로 갈라 봐요",
+      speak:"빈칸에 들어갈 숫자를 찾아요.",
+      hint:total+"에서 "+objP(known)+" 빼면 빈칸이 나와요.",
+      label:"모으기와 가르기 "+total,
+      options:numOpts(blank,lv,0,total+4)});
   }
 },
 think:{
@@ -3980,12 +4379,21 @@ think:{
     return Q("think","sudoku","sudoku","빈칸에 그림을 채워요",{
       sub:"가로줄과 세로줄에 같은 그림이 두 번 나오면 안 돼요",
       speak:"빈칸을 누르고, 알맞은 그림을 골라 채워요.",
-      hint:"가로줄과 세로줄에 이미 있는 그림은 넣을 수 없어요.",
+      hint:"같은 줄과 같은 칸에 이미 있는 그림은 넣을 수 없어요.",
       label:"그림 스도쿠", pics:pics, grid:grid, blanks:cells});
   },
   classify:function(lv){
     var catN=lv<=3?2:3, perCat=lv<=2?2:lv<=6?3:4;
-    var cats=sample(CLASSIFY,catN), items=[];
+    /* 과일·채소도 음식이라 음식 바구니와 함께 나오면 헷갈려요 */
+    var cats=[];
+    shuffle(CLASSIFY).forEach(function(c){
+      if(cats.length>=catN) return;
+      var bins=cats.map(function(x){ return x.bin; });
+      if((c.bin!=="음식"&&(c.bin==="과일"||c.bin==="채소")&&bins.indexOf("음식")>=0)||
+         (c.bin==="음식"&&(bins.indexOf("과일")>=0||bins.indexOf("채소")>=0))) return;
+      cats.push(c);
+    });
+    var items=[];
     cats.forEach(function(c,ci){
       var take=Math.min(c.items.length, perCat);
       sample(c.items,take).forEach(function(it,i){
@@ -3994,7 +4402,7 @@ think:{
     });
     return Q("think","classify","drag","끼리끼리 바구니에 넣어요",{
       speak:"그림을 알맞은 바구니에 끌어다 놓아요.",
-      hint:"같은 종류끼리 모아 봐요.",
+      hint:"무엇의 모임인지 생각해 봐요.",
       label:"사물 분류하기",
       items:shuffle(items),
       zones:cats.map(function(c,ci){ return {id:"z"+ci,acceptBin:ci,label:c.bin,emoji:c.binEmoji}; })});
@@ -4006,6 +4414,17 @@ think:{
       speak:"카드를 뒤집어 같은 그림 짝을 찾아요.",
       hint:"방금 본 카드가 어디 있었는지 기억해 봐요.",
       label:"기억력 카드", pics:sample(THINK_PICS,pairs)});
+  },
+  pair:function(lv){
+    var it=pick(THINK_PAIRS);
+    return Q("think","pair","choice","‘"+it[1]+"’"+withP(it[1]).slice(it[1].length)+" 짝꿍인 것은?",{
+      display:'<div class="big-display">'+it[0]+'</div>'+
+        '<div class="jua" style="font-size:44px;text-align:center">'+it[1]+'</div>',
+      speak:it[1]+"의 짝꿍을 찾아요.",
+      hint:"함께 쓰는 물건을 생각해 봐요.",
+      label:"짝꿍 찾기: "+it[1],
+      options:makeOpts({label:it[2]},
+        it[3].map(function(d){ return {label:d}; }),lv)});
   }
 },
 english:{
@@ -4024,15 +4443,15 @@ english:{
       return Q("english","alphabet","choice","대문자 ‘"+L+"’를 찾아요",{
         display:'<div class="big-display" style="font-size:110px">'+w[0]+'</div>'+
           '<div class="jua" style="font-size:40px;text-align:center">'+L+' · '+w[1]+'</div>',
-        speak:"대문자 "+L+"를 찾아요. "+w[1]+".",
-        hint:"위에 있는 글자와 똑같은 모양을 찾아요.",
+        speak:"대문자 "+L+("LMNR".indexOf(L)>=0?"을":"를")+" 찾아요. "+w[1]+".",
+        hint:"글자 모양이 비슷해요. 천천히 비교해 봐요.",
         label:"알파벳 "+L, concept:"en:"+w[1],
         options:makeOpts({label:L},others.map(function(o){return{label:o};}),lv)});
     }
     return Q("english","alphabet","choice","‘"+L+"’로 시작하는 그림은?",{
       display:'<div class="big-letter" style="color:#f08c3c">'+L+'</div>',
       speak:L+" 소리로 시작하는 그림을 찾아요.",
-      hint:L+" 소리로 시작하는 단어는 "+w[1]+"예요.",
+      hint:L+" 소리로 시작하는 단어는 "+w[1]+"!",
       label:"알파벳 "+L+" 그림", concept:"en:"+w[1],
       options:makeOpts({label:w[0],sub:lv<=4?w[1]:""},
         others.map(function(o){return{label:ALPHA_WORDS[o][0],sub:lv<=4?ALPHA_WORDS[o][1]:""};}),lv)});
@@ -4051,7 +4470,7 @@ english:{
     return Q("english","case","choice","‘"+L2+"’의 짝꿍 소문자는?",{
       display:'<div class="big-letter" style="color:#f08c3c">'+L2+'</div>',
       speak:"대문자 "+L2+"의 짝꿍 소문자를 찾아요.",
-      hint:"대문자 "+L2+"의 소문자는 "+L2.toLowerCase()+"예요.",
+      hint:"대문자 "+L2+"의 소문자는 "+L2.toLowerCase()+"!",
       label:"소문자 "+L2.toLowerCase(),
       options:makeOpts({label:L2.toLowerCase()},others.map(function(o){return{label:o.toLowerCase()};}),lv)});
   },
@@ -4062,36 +4481,37 @@ english:{
     var koName=c.ko.slice(-1)==="색"?c.ko:c.ko+"색"; /* 갈색색이 되지 않게 */
     if(Math.random()<0.5){
       return Q("english","colors","choice","이 색깔은 영어로 무엇일까요?",{
-        display:'<div style="width:170px;height:170px;border-radius:50%;background:'+c.hex+';margin:0 auto;box-shadow:var(--shadow-sm)"></div>',
+        display:'<div style="width:170px;height:170px;border-radius:50%;background:'+c.hex+';border:5px solid #e9e2f2;margin:0 auto;box-shadow:var(--shadow-sm)"></div>',
         sub:lv<=3?koName+"이에요":"",
         speak:"이 색깔은 영어로 무엇일까요?",
-        hint:koName+"은 영어로 "+c.w+"예요.",
+        hint:koName+"은 영어로 "+c.w+"!",
         label:"색깔 "+c.w,
         options:makeOpts({label:c.w},others.map(function(o){return{label:o.w};}),lv)});
     }
     return Q("english","colors","choice","‘"+c.w+"’ 색깔을 찾아요",{
       display:'<div class="jua" style="font-size:clamp(54px,9vw,80px);text-align:center;color:#f08c3c">'+c.w+'</div>',
       speak:c.w+" 색깔을 찾아요.",
-      hint:c.w+"는 "+koName+"이에요.",
+      hint:c.w+"! "+koName+"이에요.",
       label:"색깔 "+c.w,
-      options:makeOpts({label:"",html:'<span style="display:block;width:84px;height:84px;border-radius:50%;background:'+c.hex+'"></span>'},
-        others.map(function(o){return{label:"",html:'<span style="display:block;width:84px;height:84px;border-radius:50%;background:'+o.hex+'"></span>'};}),lv)});
+      options:makeOpts({label:"",html:'<span style="display:block;width:84px;height:84px;border-radius:50%;background:'+c.hex+';border:4px solid #e9e2f2"></span>'},
+        others.map(function(o){return{label:"",html:'<span style="display:block;width:84px;height:84px;border-radius:50%;background:'+o.hex+';border:4px solid #e9e2f2"></span>'};}),lv)});
   },
   listen:function(lv){
-    var pool=EN_ANIMALS.concat(EN_FRUITS).concat(EN_EXTRA), t=pick(pool);
+    var pool=EN_ANIMALS.concat(EN_FRUITS).concat(EN_EXTRA).concat(EN_BODY), t=pick(pool);
     var others=sample(pool.filter(function(x){return x!==t;}),9);
     var wordMode=lv>=8;
     return Q("english","listen","choice",wordMode?"영어 소리를 듣고 단어를 찾아요":"영어 소리를 듣고 그림을 찾아요",{
       display:'<button class="btn peach" id="listenBtn" style="font-size:30px;min-height:84px;padding:16px 40px">🔊 소리 듣기</button>',
       speak:t.w, lang:"en", listenWord:t.w,
-      hint:"소리를 한 번 더 들어 봐요. 정답은 "+t.w+"예요.",
+      hint:"소리를 한 번 더 들어 봐요. 정답은 "+t.w+"!",
       label:"듣고 찾기: "+t.w, concept:"en:"+t.w,
       options:wordMode
         ? makeOpts({label:t.w},others.map(function(o){return{label:o.w};}),lv)
         : makeOpts({label:t.e},others.map(function(o){return{label:o.e};}),lv)});
   },
+  body:function(lv){ return enWordQ("body",EN_BODY,lv,"몸의 부분"); },
   phonics:function(lv){
-    var pool=EN_ANIMALS.concat(EN_FRUITS).concat(EN_EXTRA);
+    var pool=EN_ANIMALS.concat(EN_FRUITS).concat(EN_EXTRA).concat(EN_BODY);
     var t=pick(pool), first=t.w[0].toUpperCase();
     if(lv>=5&&Math.random()<0.5){
       var others=sample(pool.filter(function(x){ return x.w[0].toUpperCase()!==first; }),9);
@@ -4108,7 +4528,7 @@ english:{
       display:'<div class="big-display" style="font-size:96px">'+t.e+'</div>'+
         '<div class="jua" style="font-size:52px;text-align:center;color:#f08c3c">_ '+t.w.slice(1)+'</div>',
       speak:t.w+". 첫 글자를 찾아요.",
-      hint:t.w+"는 "+first+" 소리로 시작해요.",
+      hint:t.w+"! "+first+" 소리로 시작해요.",
       label:"첫 글자 "+first+" ("+t.w+")", concept:"en:"+t.w,
       options:makeOpts({label:first},letters.map(function(L){ return {label:L}; }),lv)});
   }
@@ -4127,9 +4547,14 @@ art:{
       {n:"달팽이 길",d:"M120 110 m-75 0 a75 75 0 1 1 150 0 a55 55 0 1 0-110 0 a35 35 0 1 1 70 0 a16 16 0 1 0-32 0"},
       {n:"세모 길",d:"M120 28 L218 178 L22 178 Z"},
       {n:"네모 길",d:"M42 42 H198 V178 H42 Z"},
-      {n:"안경 길",d:"M75 110 a42 42 0 1 1 84 0 a42 42 0 1 1-84 0 a42 42 0 1 1 84 0"}
+      {n:"안경 길",d:"M75 110 a42 42 0 1 1 84 0 a42 42 0 1 1-84 0 a42 42 0 1 1 84 0"},
+      {n:"물방울 길",d:"M120 18 C150 70 185 105 185 150 a65 55 0 1 1 -130 0 C55 105 90 70 120 18Z"},
+      {n:"나비 길",d:"M120 110 C70 40 20 50 35 105 C45 145 95 140 120 110 C145 140 195 145 205 105 C220 50 170 40 120 110Z"},
+      {n:"번개 길",d:"M135 15 L70 115 H115 L85 205 L175 85 H128 Z"},
+      {n:"음표 길",d:"M95 170 a34 26 0 1 1 68 0 a34 26 0 1 1 -68 0 M163 170 V45 q40 8 48 42"},
+      {n:"계단 길",d:"M25 185 H70 V145 H115 V105 H160 V65 H215"}
     ];
-    var pathPool=lv<=2?[0,2,5,6,9,10]:lv<=4?[1,0,2,5,7,9,10]:lv<=7?[3,1,6,8,11]:[4,3,8,11];
+    var pathPool=lv<=2?[0,2,5,6,7,9,10,12]:lv<=4?[1,0,2,5,7,9,10,12,15]:lv<=7?[3,1,6,8,11,13,14,16]:[4,3,8,11,13,14,15,16];
     var p=paths[pick(pathPool)];
     return Q("art","dotted","trace","점선을 따라 그려 봐요",{
       inkNeed:lv<=2?380:lv<=4?540:lv<=7?720:900,
@@ -4145,13 +4570,17 @@ art:{
       {n:"집",e:"🏠",pts:[[50,8],[88,40],[88,90],[62,90],[62,62],[38,62],[38,90],[12,90],[12,40]]},
       {n:"하트",e:"💗",pts:[[50,92],[18,62],[10,36],[26,16],[44,22],[50,36],[56,22],[74,16],[90,36],[82,62]]},
       {n:"나무",e:"🌳",pts:[[50,6],[74,34],[62,34],[84,60],[58,60],[58,92],[42,92],[42,60],[16,60],[38,34],[26,34]]},
-      {n:"배",e:"⛵",pts:[[50,8],[50,58],[82,58],[72,84],[28,84],[18,58],[50,58]]},
+      {n:"배",e:"⛵",pts:[[50,8],[50,58],[82,58],[72,84],[28,84],[18,58]]},
       {n:"꽃",e:"🌸",pts:[[50,10],[68,28],[90,30],[78,50],[88,72],[64,70],[50,90],[36,70],[12,72],[22,50],[10,30],[32,28]]},
       {n:"물고기",e:"🐠",pts:[[12,50],[38,26],[66,22],[88,8],[84,38],[92,50],[84,62],[88,92],[66,78],[38,74]]},
       {n:"나비",e:"🦋",pts:[[50,30],[28,10],[10,24],[24,46],[10,72],[30,84],[50,64],[70,84],[90,72],[76,46],[90,24],[72,10]]},
-      {n:"자동차",e:"🚗",pts:[[10,74],[14,52],[32,50],[42,30],[66,30],[78,50],[90,54],[90,74],[74,74],[70,86],[56,86],[52,74],[34,74],[30,86],[16,86]]}
+      {n:"자동차",e:"🚗",pts:[[10,74],[14,52],[32,50],[42,30],[66,30],[78,50],[90,54],[90,74],[74,74],[70,86],[56,86],[52,74],[34,74],[30,86],[16,86]]},
+      {n:"달",e:"🌙",pts:[[70,8],[40,30],[34,58],[48,86],[76,96],[56,78],[50,52],[56,26]]},
+      {n:"로켓",e:"🚀",pts:[[50,4],[68,26],[68,58],[84,78],[66,78],[62,92],[38,92],[34,78],[16,78],[32,58],[32,26]]},
+      {n:"사과",e:"🍎",pts:[[50,22],[66,10],[82,24],[86,52],[72,86],[56,80],[44,80],[28,86],[14,52],[18,24],[34,10]]},
+      {n:"우산",e:"☂️",pts:[[50,8],[78,28],[92,52],[76,44],[64,54],[50,44],[36,54],[24,44],[8,52],[22,28]]}
     ];
-    var shapePool=lv<=2?[4,1,5,6,2,0]:lv<=5?[2,0,1,7,8,3]:[3,0,2,7,8];
+    var shapePool=lv<=2?[4,1,5,6,2,0,11,12]:lv<=5?[2,0,1,7,8,3,9,10,11]:[3,0,2,7,8,9,10,12];
     var s=shapes[pick(shapePool)];
     return Q("art","dots","dots","숫자 순서대로 점을 이어요",{
       sub:"1번부터 차례로 눌러요. 어떤 그림이 나올까요?",
@@ -4160,7 +4589,7 @@ art:{
       label:"점 연결하기 "+s.n, points:s.pts, reveal:s.e, shapeName:s.n});
   },
   coloring:function(lv){
-    var scenes=["house","fish","rocket","cat","flower","car","butterfly","tree"];
+    var scenes=["house","fish","rocket","cat","flower","car","butterfly","tree","owl","boat","icecream","turtle"];
     return Q("art","coloring","coloring","좋아하는 색으로 색칠해요",{
       sub:"아래에서 색을 고르고, 그림을 눌러 칠해요",
       speak:"좋아하는 색을 고르고 그림을 눌러 색칠해요.",
@@ -4169,7 +4598,7 @@ art:{
       label:"색칠하기", scene:pick(scenes)});
   },
   shapetrace:function(lv){
-    var s=pick(SHAPES.slice(0,byLevel(lv,[7,8,9,10,11,11,11,11,11,11])));
+    var s=pick(SHAPES.slice(0,byLevel(lv,[8,9,10,11,12,13,13,13,13,13])));
     var inner=s.svg.replace(/fill="[^"]*"/,'fill="none" stroke="#d9c6f5" stroke-width="7" stroke-dasharray="2 13" stroke-linecap="round"');
     return Q("art","shapetrace","trace","‘"+s.name+"’ 모양을 따라 그려요",{
       inkNeed:lv<=2?400:lv<=5?580:lv<=8?720:860,
@@ -4183,15 +4612,20 @@ art:{
       [{e:"☀️",n:"해"},{e:"🏠",n:"집"},{e:"🌳",n:"나무"},{e:"🌸",n:"꽃"}],
       [{e:"🌙",n:"달"},{e:"⭐",n:"별"},{e:"🚀",n:"로켓"},{e:"🪐",n:"행성"}],
       [{e:"🐳",n:"고래"},{e:"🐠",n:"물고기"},{e:"🦀",n:"게"},{e:"🐙",n:"문어"}],
-      [{e:"🍎",n:"사과"},{e:"🍌",n:"바나나"},{e:"🍇",n:"포도"},{e:"🍓",n:"딸기"}]
+      [{e:"🍎",n:"사과"},{e:"🍌",n:"바나나"},{e:"🍇",n:"포도"},{e:"🍓",n:"딸기"}],
+      [{e:"🦁",n:"사자"},{e:"🐘",n:"코끼리"},{e:"🦒",n:"기린"},{e:"🦓",n:"얼룩말"}],
+      [{e:"🥕",n:"당근"},{e:"🌽",n:"옥수수"},{e:"🍆",n:"가지"},{e:"🥒",n:"오이"}],
+      [{e:"🚗",n:"자동차"},{e:"🚌",n:"버스"},{e:"✈️",n:"비행기"},{e:"🚂",n:"기차"}],
+      [{e:"☀️",n:"해"},{e:"🌙",n:"달"},{e:"🌈",n:"무지개"},{e:"☁️",n:"구름"}]
     ];
     var sc=pick(scenes).slice();
     var pieceN=byLevel(lv,[4,4,5,5,6,6,6,7,7,8])+(lv<=2&&Math.random()<0.6?1:0);
     if(pieceN<4) sc=sc.slice(0,pieceN);
     if(pieceN>4){
-      var extraPool=[];
+      var extraPool=[], seenName={};
+      sc.forEach(function(x){ seenName[x.n]=true; });
       scenes.forEach(function(other){ other.forEach(function(it){
-        if(!sc.some(function(x){return x.n===it.n;})) extraPool.push(it);
+        if(!seenName[it.n]){ seenName[it.n]=true; extraPool.push(it); }
       }); });
       sc=sc.concat(sample(extraPool,pieceN-4));
     }
@@ -4211,11 +4645,16 @@ art:{
       ["파랑","#4aa3e8","하양","#ffffff","하늘색","#a5d8ff"],
       ["검정","#343a40","하양","#ffffff","회색","#adb5bd"],
       ["주황","#ff9e57","노랑","#ffd93d","연주황","#ffc078"],
-      ["초록","#3dbb96","파랑","#4aa3e8","청록","#38d9a9"]];
+      ["초록","#3dbb96","파랑","#4aa3e8","청록","#38d9a9"],
+      ["노랑","#ffd93d","하양","#ffffff","연노랑","#fff3bf"],
+      ["보라","#8f6fd8","하양","#ffffff","연보라","#d0bfff"],
+      ["초록","#3dbb96","노랑","#ffd93d","연두","#a9e34b"],
+      ["파랑","#4aa3e8","검정","#343a40","남색","#364fc7"]];
     var m=pick(mixes);
     var allColors=[["빨강","#ff5a5a"],["노랑","#ffd93d"],["파랑","#4aa3e8"],["주황","#ff9e57"],
       ["보라","#8f6fd8"],["초록","#3dbb96"],["분홍","#ff8fab"],["하늘색","#a5d8ff"],
-      ["회색","#adb5bd"],["연주황","#ffc078"],["청록","#38d9a9"],["갈색","#a96f42"]];
+      ["회색","#adb5bd"],["연주황","#ffc078"],["청록","#38d9a9"],["갈색","#a96f42"],
+      ["연노랑","#fff3bf"],["연보라","#d0bfff"],["연두","#a9e34b"],["남색","#364fc7"]];
     function circle(hex,size){
       return '<span style="display:inline-block;width:'+size+'px;height:'+size+'px;border-radius:50%;'+
         'background:'+hex+';border:4px solid #e9e2f2;vertical-align:middle"></span>';
@@ -4227,8 +4666,8 @@ art:{
         '<span class="jua" style="font-size:52px">=</span>'+
         '<span class="jua" style="font-size:64px;color:#8f6fd8">?</span></div>'+
         '<div class="jua" style="font-size:30px;text-align:center">'+m[0]+" + "+m[2]+"</div>",
-      speak:m[0]+"과 "+m[2]+"을 섞으면 무슨 색이 될까요?",
-      hint:m[0]+"과 "+m[2]+"을 섞으면 "+m[4]+(m[4].slice(-1)==="색"?"이 돼요.":"색이 돼요."),
+      speak:withP(m[0])+" "+objP(m[2])+" 섞으면 무슨 색이 될까요?",
+      hint:withP(m[0])+" "+objP(m[2])+" 섞으면 "+m[4]+(m[4].slice(-1)==="색"?"이 돼요.":"색이 돼요."),
       label:"색 섞기: "+m[0]+"+"+m[2],
       options:makeOpts({label:m[4],html:circle(m[5],72),sub:m[4]},
         ds.map(function(c){ return {label:c[0],html:circle(c[1],72),sub:c[0]}; }),lv)});
@@ -4236,8 +4675,24 @@ art:{
 },
 story:{
   opposite:function(lv){
+    /* 크기·온도 계열 반대말은 서로 헷갈릴 수 있어 한 문제에
+       같은 계열이 하나만 나와요. (예: 높다의 반대에 작다가 섞이지 않게) */
+    var OPP_GROUPS=[
+      {"크다":1,"작다":1,"높다":1,"낮다":1,"길다":1,"짧다":1,"넓다":1,"좁다":1,"두껍다":1,"얇다":1},
+      {"뜨겁다":1,"차갑다":1,"춥다":1,"덥다":1}];
+    function oppGroup(w){
+      for(var gi=0;gi<OPP_GROUPS.length;gi++) if(OPP_GROUPS[gi][w]) return gi;
+      return -1;
+    }
     if(Math.random()<0.45){
-      var pairs=sample(OPPOSITES,pairCount(lv));
+      var pairs=[], usedGroups={};
+      shuffle(OPPOSITES).forEach(function(pr){
+        if(pairs.length>=pairCount(lv)) return;
+        var g=oppGroup(pr[0]);
+        if(g>=0&&usedGroups[g]) return;
+        if(g>=0) usedGroups[g]=true;
+        pairs.push(pr);
+      });
       return Q("story","opposite","connect","반대말끼리 선으로 이어요",{
         speak:"반대말끼리 선을 그어 이어요.",
         hint:"크다의 반대는 작다예요. 천천히 생각해 봐요.",
@@ -4246,8 +4701,10 @@ story:{
     }
     var p=pick(OPPOSITES), flip=Math.random()<0.5;
     var word=flip?p[1]:p[0], ans=flip?p[0]:p[1];
-    var ds=[];
-    OPPOSITES.forEach(function(o){ o.forEach(function(w){ if(w!==word&&w!==ans) ds.push(w); }); });
+    var ds=[], wordGroup=oppGroup(word);
+    OPPOSITES.forEach(function(o){ o.forEach(function(w){
+      if(w!==word&&w!==ans&&!(wordGroup>=0&&oppGroup(w)===wordGroup)) ds.push(w);
+    }); });
     return Q("story","opposite","choice","‘"+word+"’의 반대말은?",{
       display:'<div class="jua" style="font-size:clamp(54px,9vw,82px);text-align:center;color:#e64980">'+word+'</div>',
       speak:word+"의 반대말을 찾아요.",
@@ -4256,8 +4713,7 @@ story:{
       options:makeOpts({label:ans},sample(ds,9).map(function(d){return{label:d};}),lv)});
   },
   sentence:function(lv){
-    var it=pick(SENTENCES), ds=it.ds.slice();
-    SENTENCES.forEach(function(o){ if(o.a!==it.a&&ds.indexOf(o.a)<0) ds.push(o.a); });
+    var it=pick(SENTENCES), ds=it.ds.slice(); /* 다른 문장의 답은 또 다른 정답이 될 수 있어요 */
     return Q("story","sentence","choice",it.q,{
       display:'<div class="big-display">'+it.e+'</div>'+
         '<div class="jua" style="font-size:clamp(30px,5vw,44px);text-align:center;line-height:1.35">'+it.s+'</div>',
@@ -4293,7 +4749,23 @@ story:{
       ["🏫",["나는","학교에서","친구들과","공부해요"]],
       ["🌙",["밤에는","달과","별이","떠요"]],
       ["🐱",["고양이가","우유를","마셔요"]],["🚗",["자동차가","길을","달려요"]],
-      ["🐦",["새가","하늘을","날아요"]],["🍓",["딸기가","빨갛게","익었어요"]]];
+      ["🐦",["새가","하늘을","날아요"]],["🍓",["딸기가","빨갛게","익었어요"]],
+      ["🐸",["개구리가","연잎에","앉았어요"]],["🌻",["해바라기가","해를","바라봐요"]],
+      ["🐝",["벌이","꿀을","모아요"]],["🚂",["기차가","철길을","달려요"]],
+      ["🍰",["케이크가","달콤하고","맛있어요"]],
+      ["🐢",["거북이가","천천히","바다로","가요"]],
+      ["🎈",["풍선이","하늘로","높이","날아가요"]],
+      ["🧸",["나는","인형을","꼭","안았어요"]],
+      ["🐦",["새가","아침에","노래를","불러요"]],
+      ["🍇",["포도가","보랗게","익어","가요"]],
+      ["🏫",["나는","오늘","친구와","공원에서","놀아요"]],
+      ["🍱",["엄마와","함께","맛있는","김밥을","먹어요"]],
+      ["🐦",["작은","새가","나무","위에서","노래해요"]],
+      ["📚",["동생과","나는","그림책을","함께","읽어요"]],
+      ["🌈",["비가","그치고","무지개가","하늘에","떴어요"]],
+      ["🐶",["강아지가","꼬리를","흔들며","나에게","달려와요"]],
+      ["🍎",["할머니께서","맛있는","사과를","바구니에","담았어요"]],
+      ["🌙",["밤하늘에","반짝이는","별이","많이","떠요"]]];
     var n=lv<=3?3:lv<=7?4:5;
     var cands=sentences.filter(function(x){ return x[1].length===n; });
     if(!cands.length) cands=sentences.filter(function(x){ return x[1].length<n; });
@@ -4313,7 +4785,8 @@ story:{
       zones:words.map(function(w,i){
         return {id:"z"+i,accept:"a"+i,acceptLabel:w,label:(i+1)+"번째 단어",emoji:"🧱"};
       })});
-  }
+  },
+  tale:function(lv){ return qaQ("story","tale",QA.storyTale,lv); }
 },
 science:{
   animal:function(lv){ return qaQ("science","animal",QA.scienceAnimal,lv); },
@@ -4323,10 +4796,10 @@ science:{
   material:function(lv){ return qaQ("science","material",QA.scienceMaterial,lv); },
   recycle:function(lv){
     var bins=[
-      {label:"종이",emoji:"📄",items:[["📰","신문"],["📦","상자"],["📚","책"],["🧻","휴지심"]]},
-      {label:"플라스틱",emoji:"🧴",items:[["🧴","세제통"],["🥤","플라스틱 컵"],["🍶","페트병"],["🪥","칫솔"]]},
-      {label:"캔",emoji:"🥫",items:[["🥫","통조림캔"],["🥫","음료캔"],["🥫","참치캔"]]},
-      {label:"유리",emoji:"🍾",items:[["🍾","유리병"],["🫙","잼병"],["🍾","향수병"]]}];
+      {label:"종이",emoji:"📄",items:[["📰","신문"],["📦","상자"],["📚","책"],["🧻","휴지심"],["✉️","편지 봉투"]]},
+      {label:"플라스틱",emoji:"🧴",items:[["🧴","세제통"],["🥤","플라스틱 컵"],["🍶","페트병"],["🪣","양동이"],["🥄","플라스틱 숟가락"]]},
+      {label:"캔",emoji:"🥫",items:[["🥫","통조림캔"],["🥫","음료캔"],["🥫","참치캔"],["🥫","과자 캔"]]},
+      {label:"유리",emoji:"🍾",items:[["🍾","유리병"],["🫙","잼병"],["🍾","향수병"],["🍾","주스병"]]}];
     var binN=lv<=3?2:lv<=7?3:4, per=lv<=4?2:3;
     var chosen=sample(bins,binN), items=[];
     chosen.forEach(function(b,bi){
@@ -4342,7 +4815,8 @@ science:{
       zones:chosen.map(function(b,bi){
         return {id:"z"+bi,acceptBin:bi,label:b.label+" 통",emoji:b.emoji};
       })});
-  }
+  },
+  light:function(lv){ return qaQ("science","light",QA.scienceLight,lv); }
 },
 life:{
   clock:function(lv){
@@ -4355,18 +4829,18 @@ life:{
       display:clockSVG(h,m),
       sub:lv<=6?"짧은 바늘이 시, 긴 바늘이 분이에요":"",
       speak:"시계를 보고 몇 시인지 찾아요.",
-      hint:"짧은 바늘은 "+objP(h)+" 가리켜요. 긴 바늘을 살펴봐요.",
+      hint:"짧은 바늘은 "+h+"시 근처를 가리켜요. 긴 바늘을 살펴봐요.",
       label:"시계 읽기 "+ans,
       options:makeOpts({label:ans},cands.map(function(c){return{label:c};}),lv)});
   },
   calendar:function(lv){
     var days=["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
-    if(lv>=2 && Math.random()<0.45){
-      var mon=1+rand(12), after=Math.random()<0.7;
+    if(Math.random()<(lv>=2?0.45:0.35)){
+      var mon=1+rand(12), after=lv<3?true:Math.random()<0.7;
       var ansM=after?(mon===12?1:mon+1):(mon===1?12:mon-1);
-      return Q("life","calendar","choice",mon+"월 "+(after?"다음":"앞")+" 달은 몇 월일까요?",{
+      return Q("life","calendar","choice",mon+"월 "+(after?"다음":"바로 앞")+" 달은 몇 월일까요?",{
         display:'<div class="big-display">📅</div><div class="jua" style="font-size:52px;text-align:center">'+mon+'월 → ?</div>',
-        speak:mon+"월 "+(after?"다음":"앞")+" 달을 찾아요.",
+        speak:mon+"월 "+(after?"다음":"바로 앞")+" 달을 찾아요.",
         hint:"1월부터 차례로 세어 봐요.",
         label:"달 순서 "+mon+"월",
         options:numOpts(ansM,lv,1,12).map(function(o){ o.label=o.label+"월"; return o; })});
@@ -4401,7 +4875,12 @@ life:{
       options:makeOpts({label:sum+"원"},ds,lv)});
   },
   safety:function(lv){ return qaQ("life","safety",QA.lifeSafety,lv); },
-  manners:function(lv){ return qaQ("life","manners",QA.lifeManners,lv); }
+  manners:function(lv){ return qaQ("life","manners",QA.lifeManners,lv); },
+  dayseq:function(lv){
+    return seqDragQ("life","dayseq",LIFE_SEQS,lv,"하루 순서대로 놓아요",
+      "먼저 일어난 일부터 차례로 끌어다 놓아요.",
+      "가장 먼저 일어난 일을 찾아봐요.","하루 순서");
+  }
 },
 music:{
   instrument:function(lv){
@@ -4436,11 +4915,28 @@ music:{
   },
   notes:function(lv){
     var notes=["도","레","미","파","솔","라","시"];
-    var len=lv<=3?pick([3,3,4]):lv<=6?4:5;
+    var len=lv<=3?pick([3,3,4,4,5]):lv<=6?4:5;
     var down=lv>=2&&Math.random()<0.5;
-    var start=down?(len+rand(7-len)):(rand(7-len));
+    var blankMode=lv>=4&&Math.random()<0.5;
+    var start=blankMode
+      ? (down?(len-1+rand(8-len)):(rand(8-len)))
+      : (down?(len+rand(7-len)):(rand(7-len)));
     var seq=[], i;
     for(i=0;i<len;i++) seq.push(notes[start+(down?-i:i)]);
+    if(blankMode){
+      var blank=1+rand(len-2), bans=seq[blank];
+      return Q("music","notes","choice","빈칸에 들어갈 음이름은?",{
+        display:'<div class="count-grid" style="font-size:clamp(44px,7.5vw,66px)">'+
+          seq.map(function(n,i){
+            return i===blank?'<span class="jua" style="color:#e64980">?</span>'
+                             :'<span class="jua" style="color:#845ef7">'+n+'</span>';
+          }).join(" ")+'</div>',
+        sub:down?"거꾸로 내려가는 음이에요":"차례로 올라가는 음이에요",
+        speak:"빈칸에 들어갈 음을 찾아요.",
+        hint:"도레미파솔라시 순서를 떠올려 봐요.",
+        label:"도레미 빈칸",
+        options:makeOpts({label:bans},notes.filter(function(n){return n!==bans;}).map(function(n){return{label:n};}),lv)});
+    }
     var ans=notes[start+(down?-len:len)];
     return Q("music","notes","choice","다음에 올 음이름은?",{
       display:'<div class="count-grid" style="font-size:clamp(44px,7.5vw,66px)">'+
@@ -4583,6 +5079,8 @@ world:{
   vehicle:function(lv){ return qaQ("world","vehicle",QA.worldVehicle,lv); },
   flag:function(lv){
     var pool=lv<=4?COUNTRIES.slice(0,6):lv<=7?COUNTRIES.slice(0,8):COUNTRIES;
+    /* 수도 문제는 익숙한 나라까지만 내요 (먼 나라 수도는 만 5세에게 어려워요) */
+    if(lv>=8) pool=COUNTRIES.slice(0,8);
     var t=pick(pool), others=sample(pool.filter(function(c){return c!==t;}),9);
     if(lv>=8){
       return Q("world","flag","choice",t[1]+"의 수도는 어디일까요?",{
@@ -4626,23 +5124,27 @@ world:{
       options:makeOpts({label:ans},
         Object.keys(posName).filter(function(k){return posName[k]!==ans;})
           .map(function(k){return{label:posName[k]};}),lv)});
-  }
+  },
+  korea:function(lv){ return qaQ("world","korea",QA.worldKorea,lv); }
 }
 
 };
 function enWordQ(act, pool, lv, kindKo){
-  var tPool=lv>=5?pool.slice().sort(function(a,b){return b.w.length-a.w.length;}).slice(0,Math.ceil(pool.length/2)):pool;
+  /* 높은 단계는 짧은 단어를 조금만 빼서, 같은 단어만 반복되지 않게 해요 */
+  var sorted=pool.slice().sort(function(a,b){return b.w.length-a.w.length;});
+  var tPool=lv>=8?sorted.slice(0,Math.max(4,pool.length-2))
+          :lv>=5?sorted.slice(0,Math.max(4,pool.length-1)):pool;
   var t=pick(tPool), others=sample(pool.filter(function(x){return x!==t;}),9);
   if(Math.random()<0.55){
     return Q("english",act,"choice","이 "+kindKo+"은 영어로 무엇일까요?",{
       display:'<div class="big-display">'+t.e+'</div>', concept:"en:"+t.w,       speak:"이 "+kindKo+"은 영어로 무엇일까요?", afterSpeak:t.w,
-      hint:"영어로 "+t.w+"라고 해요. 따라 말해 봐요!",
+      hint:"영어로는 "+t.w+"! 따라 말해 봐요.",
       label:"영어 단어 "+t.w,
       options:makeOpts({label:t.w},others.map(function(o){return{label:o.w};}),lv)});
   }
   return Q("english",act,"choice","‘"+t.w+"’ 그림을 찾아요",{
     display:'<div class="jua" style="font-size:clamp(54px,9vw,80px);text-align:center;color:#f08c3c">'+t.w+'</div>', concept:"en:"+t.w,     speak:t.w+" 그림을 찾아요.",
-    hint:t.w+" 소리를 따라 말하면서 그림을 봐요.",
+    hint:t.w+"! 소리를 따라 말하면서 그림을 봐요.",
     label:"영어 그림 "+t.w,
     options:makeOpts({label:t.e,sub:lv<=4?t.w:""},others.map(function(o){return{label:o.e,sub:lv<=4?o.w:""};}),lv)});
 }
@@ -4763,7 +5265,7 @@ function buildQueue(specs, allowSubstitute){
 }
 function startSession(subject, act, count){
   var specs=[]; for(var i=0;i<count;i++) specs.push({subject:subject,act:act});
-  beginSession(buildQueue(specs,!!act), SUBJECTS[subject].name, subject, false);
+  beginSession(buildQueue(specs,!!act), SUBJECTS[subject].name, subject, false, false, act);
 }
 function startToday(){
   var p=me(), specs=[], used={};
@@ -4800,8 +5302,8 @@ function startRetry(){
   var specs=p.wrong.slice(0,10).map(function(w){ return {subject:w.subject,act:w.act}; });
   beginSession(buildQueue(specs), "다시 해 보기", null, false, true);
 }
-function beginSession(queue, title, subject, isToday, isRetry){
-  session={ queue:queue, idx:0, title:title, subject:subject, isToday:!!isToday,
+function beginSession(queue, title, subject, isToday, isRetry, act){
+  session={ queue:queue, idx:0, title:title, subject:subject, act:act||null, isToday:!!isToday,
     isRetry:!!isRetry, starsEarned:0, firstTry:0, combo:0, bestCombo:0, hintStep:0,
     wrongThisSession:[], bySubject:{} };
   view={name:"play"};
@@ -4862,7 +5364,7 @@ function renderQuestion(){
     showHint(q.hint);
     speak(q.hint);
     if(session.hintStep>=2){
-      $all(".opt").forEach(function(el){
+      $all(".opt,.compare-card").forEach(function(el){
         if(el.getAttribute("data-correct")==="1") el.classList.add("hint-glow");
       });
       if(q.kind==="drag"){
@@ -4906,7 +5408,7 @@ function onWrong(q){
     saveStore();
   }
   if(session.attempts>=2){
-    $all(".opt").forEach(function(el){
+    $all(".opt,.compare-card").forEach(function(el){
       if(el.getAttribute("data-correct")==="1") el.classList.add("hint-glow");
     });
   }
@@ -5018,6 +5520,8 @@ function finishSession(){
   $("#againBtn").onclick=function(){
     sndTap();
     if(s.isToday) startToday();
+    else if(s.isRetry){ if(me()&&me().wrong.length) startRetry(); else startToday(); }
+    else if(s.subject&&s.act) startSession(s.subject,s.act,8);
     else if(s.subject) startSession(s.subject,null,10);
     else startToday();
   };
@@ -5091,7 +5595,7 @@ choice:function(q, body){
   };
   $all(".opt",body).forEach(function(el){
     el.onclick=function(){
-      if(session.locked) return;
+      if(session.locked || el.classList.contains("dim")) return;
       var o=q.options[parseInt(el.getAttribute("data-i"),10)];
       if(o.correct){
         el.classList.add("correct");
@@ -5105,19 +5609,20 @@ choice:function(q, body){
 },
 compare:function(q, body){
   body.innerHTML='<div class="compare-row">'+q.cards.map(function(c,i){
-    return '<button class="compare-card" data-i="'+i+'" style="background:'+c.bg+'">'+c.html+'</button>';
+    return '<button class="compare-card" data-i="'+i+'" data-correct="'+(c.correct?1:0)+
+      '" style="background:'+c.bg+'">'+c.html+'</button>';
   }).join("")+'</div>';
   $all(".compare-card",body).forEach(function(el){
     el.onclick=function(){
-      if(session.locked) return;
+      if(session.locked || el.classList.contains("dim")) return;
       var c=q.cards[parseInt(el.getAttribute("data-i"),10)];
       if(c.correct){ el.style.borderColor="#3dbb96"; onCorrect(q); }
-      else{ el.style.opacity=".4"; onWrong(q); }
+      else{ el.classList.add("dim"); el.style.opacity=".4"; onWrong(q); }
     };
   });
 },
 order:function(q, body){
-  var next=q.start, dir=q.dir||1, step=q.step||1, total=q.len||q.nums.length, doneN=0;
+  var next=q.start, dir=q.dir||1, step=q.step||1, total=q.len||q.nums.length, doneN=0, lastWrongN=null;
   body.innerHTML='<div class="jua" style="font-size:30px;color:#4aa3e8" id="orderNow">'+next+'부터 눌러요</div>'+
     '<div class="order-row">'+q.nums.map(function(n){
       return '<button class="order-chip" data-n="'+n+'">'+n+'</button>';
@@ -5128,17 +5633,23 @@ order:function(q, body){
       var n=parseInt(el.getAttribute("data-n"),10);
       if(n===next){
         el.classList.add("done"); sndTap(); speak(String(n));
-        doneN++; next+=dir*step;
+        doneN++; next+=dir*step; lastWrongN=null;
         if(doneN>=total){ onCorrect(q); }
         else $("#orderNow",body).textContent="좋아요! 다음은 "+next;
-      }else onWrong(q);
+      }else if(n!==lastWrongN){ lastWrongN=n; onWrong(q); }
     };
   });
 },
 trace:function(q, body){
+  var guideStyle="";
+  if(!q.guideSVG && q.guide){
+    var gn=String(q.guide).length;
+    if(gn>1) guideStyle=' style="font-size:min('+Math.round(400/gn)+'px,'+
+      Math.round(84/gn)+'vw);white-space:nowrap"';
+  }
   body.innerHTML=
     '<div class="trace-wrap" id="traceWrap">'+
-      '<div class="guide">'+(q.guideSVG||esc(q.guide))+'</div>'+
+      '<div class="guide"'+guideStyle+'>'+(q.guideSVG||esc(q.guide))+'</div>'+
       '<canvas id="traceCanvas"></canvas>'+
     '</div>'+
     '<div class="trace-tools">'+
@@ -5147,6 +5658,15 @@ trace:function(q, body){
     '</div>';
   var wrap=$("#traceWrap",body), cv=$("#traceCanvas",body), ctx=cv.getContext("2d");
   var drawing=false, last=null, ink=0, drawPointerId=null;
+  var inkBox=null;
+  function noteInk(pt){
+    var dpr=window.devicePixelRatio||1, x=pt.x/dpr, y=pt.y/dpr;
+    if(!inkBox) inkBox={x0:x,x1:x,y0:y,y1:y};
+    else{
+      if(x<inkBox.x0) inkBox.x0=x; if(x>inkBox.x1) inkBox.x1=x;
+      if(y<inkBox.y0) inkBox.y0=y; if(y>inkBox.y1) inkBox.y1=y;
+    }
+  }
   function resize(){
     var r=wrap.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
     var prev=null;
@@ -5166,13 +5686,13 @@ trace:function(q, body){
     if(drawing) return; /* 다른 손이 닿아도 그리던 선은 그대로 이어져요 */
     e.preventDefault();
     try{ cv.setPointerCapture(e.pointerId); }catch(err){}
-    drawing=true; drawPointerId=e.pointerId; last=pos(e);
+    drawing=true; drawPointerId=e.pointerId; last=pos(e); noteInk(last);
     ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(last.x+0.1,last.y+0.1); ctx.stroke();
     ink+=8;
   });
   cv.addEventListener("pointermove",function(e){
     if(!drawing||e.pointerId!==drawPointerId) return; e.preventDefault();
-    var p=pos(e);
+    var p=pos(e); noteInk(p);
     ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke();
     ink+=Math.hypot(p.x-last.x,p.y-last.y)/(window.devicePixelRatio||1);
     last=p;
@@ -5183,10 +5703,14 @@ trace:function(q, body){
   }
   cv.addEventListener("pointerup",end); cv.addEventListener("pointercancel",end);
   $("#clearBtn",body).onclick=function(){
-    ctx.clearRect(0,0,cv.width,cv.height); ink=0; sndTap();
+    ctx.clearRect(0,0,cv.width,cv.height); ink=0; inkBox=null; sndTap();
   };
   $("#doneBtn",body).onclick=function(){
-    if(ink<(q.inkNeed||260)){ showHint("조금만 더 그려 봐요. 천천히 끝까지 따라 그려 봐요 ✏️"); sndSoft(); return; }
+    var r=wrap.getBoundingClientRect();
+    var spread=inkBox?Math.max(inkBox.x1-inkBox.x0,inkBox.y1-inkBox.y0):0;
+    if(ink<(q.inkNeed||260) || spread<r.width*0.28){
+      showHint("조금만 더 그려 봐요. 천천히 끝까지 따라 그려 봐요 ✏️"); sndSoft(); return;
+    }
     onCorrect(q);
   };
 },
@@ -5195,7 +5719,7 @@ drag:function(q, body){
      정답을 넣었을 때 다음 문제로 넘어갑니다. */
   var remaining=q.items.filter(function(it){
     return it.bin!==undefined || q.zones.some(function(z){ return z.accept===it.id; });
-  }).length, picked=null;
+  }).length, picked=null, lastWrongPlace=null;
   body.innerHTML=(q.display||"")+
     '<div class="drop-row'+(q.zones.length>=5?" zones-many":q.zones.length>=3?" zones-3":"")+'">'+q.zones.map(function(z){
       return '<button type="button" class="drop-zone" data-zone="'+z.id+'" aria-label="'+esc(z.label)+' 바구니">'+
@@ -5217,6 +5741,7 @@ drag:function(q, body){
     var ok = z.accept ? (z.accept===it.id || (z.acceptLabel && z.acceptLabel===it.label))
                       : (z.acceptBin===it.bin);
     if(ok){
+      lastWrongPlace=null;
       itemEl.classList.add("placed"); itemEl.classList.remove("picked");
       zoneEl.classList.add("filled");
       var got=$(".dz-got",zoneEl);
@@ -5225,7 +5750,9 @@ drag:function(q, body){
       if(remaining<=0) onCorrect(q);
       return true;
     }
-    onWrong(q); return false;
+    var wk=it.id+"@"+z.id;
+    if(wk!==lastWrongPlace){ lastWrongPlace=wk; onWrong(q); }
+    return false;
   }
   /* 바구니 위면 그 바구니, 사이 빈 공간이면 가장 가까운 바구니까지만 */
   function nearestZone(cx,cy){
@@ -5309,6 +5836,16 @@ drag:function(q, body){
       document.addEventListener("pointercancel",cancel);
     });
   });
+  $all(".drag-item",body).forEach(function(el){
+    el.addEventListener("click",function(e){ /* 키보드 전용: 눌러 고르기 */
+      if(e.detail!==0 || session.locked || el.classList.contains("placed")) return;
+      if(picked===el){ el.classList.remove("picked"); picked=null; }
+      else{
+        if(picked) picked.classList.remove("picked");
+        picked=el; el.classList.add("picked"); sndTap();
+      }
+    });
+  });
   $all(".drop-zone",body).forEach(function(z){
     z.addEventListener("click",function(){
       if(picked && !session.locked){ if(tryPlace(picked,z)) picked=null; }
@@ -5317,7 +5854,7 @@ drag:function(q, body){
 },
 connect:function(q, body){
   var right=shuffle(q.pairs.map(function(p,i){ return {i:i,label:p.r,sub:p.rs}; }));
-  var doneCount=0, drag=null, kbSel=null;
+  var doneCount=0, drag=null, kbSel=null, lastWrongPair=null;
   var connectItemStyle=q.pairs.length>=7?' style="min-height:88px;font-size:clamp(28px,4.2vw,38px)"':
                        q.pairs.length===6?' style="min-height:96px"':
                        q.pairs.length===5?' style="min-height:104px"':"";
@@ -5403,11 +5940,13 @@ connect:function(q, body){
     var leftEl  = srcSide==="left" ? srcEl : dstEl;
     var rightEl = srcSide==="left" ? dstEl : srcEl;
     if(leftEl.getAttribute("data-left")===rightEl.getAttribute("data-right")){
+      lastWrongPair=null;
       completePair(leftEl, rightEl);
     }else{
       dstEl.classList.add("wiggle");
       setTimeout(function(){ dstEl.classList.remove("wiggle"); }, 550);
-      onWrong(q);
+      var wk=leftEl.getAttribute("data-left")+"@"+rightEl.getAttribute("data-right");
+      if(wk!==lastWrongPair){ lastWrongPair=wk; onWrong(q); }
       if(session && session.attempts>=2){
         var good=$('[data-right="'+leftEl.getAttribute("data-left")+'"]',body);
         if(good && !good.classList.contains("done")) good.classList.add("hint-glow");
@@ -5510,7 +6049,8 @@ maze:function(q, body){
   var n=q.size;
   var path=q.path||{"0,0":true};
   var px=0, py=0, p=me();
-  body.innerHTML='<div class="maze" id="maze" style="grid-template-columns:repeat('+n+',1fr)"></div>';
+  body.innerHTML='<div class="maze" id="maze" tabindex="0" aria-label="미로. 옆 칸을 누르거나 방향키로 움직여요" '+
+    'style="grid-template-columns:repeat('+n+',1fr)"></div>';
   var mazeEl=$("#maze",body);
   function draw(){
     var html="";
@@ -5553,12 +6093,17 @@ maze:function(q, body){
   }
   mazeEl.addEventListener("pointerup",mazeEnd);
   mazeEl.addEventListener("pointercancel",mazeEnd);
+  mazeEl.addEventListener("keydown",function(e){
+    var d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(!d) return;
+    e.preventDefault(); tryMoveTo(px+d[0],py+d[1]);
+  });
   draw();
 },
 sudoku:function(q, body){
   var state=q.grid.map(function(row){ return row.slice(); });
   q.blanks.forEach(function(idx){ state[Math.floor(idx/4)][idx%4]=-1; });
-  var sel=null;
+  var sel=null, lastBadKey=null, badCells={};
   body.innerHTML='<div class="sudoku" id="sudoku"></div>'+
     '<div class="palette">'+q.pics.map(function(pic,i){
       return '<button data-pic="'+i+'" aria-label="그림 넣기">'+pic+'</button>';
@@ -5568,7 +6113,8 @@ sudoku:function(q, body){
     var html="";
     for(var r=0;r<4;r++) for(var c=0;c<4;c++){
       var idx=r*4+c, given=q.blanks.indexOf(idx)<0, v=state[r][c];
-      html+='<button class="cell'+(given?" given":"")+(sel===idx?" sel":"")+'" data-cell="'+idx+'">'+
+      html+='<button class="cell'+(given?" given":"")+(sel===idx?" sel":"")+
+        (badCells[idx]?" bad":"")+'" data-cell="'+idx+'">'+
         (v>=0?q.pics[v]:"")+'</button>';
     }
     gridEl.innerHTML=html;
@@ -5591,14 +6137,25 @@ sudoku:function(q, body){
         rowSeen[state[r2][c2]]=true; colSeen[state[c2][r2]]=true;
       }
     }
-    if(ok) onCorrect(q);
-    else onWrong(q);
+    if(ok){ onCorrect(q); return; }
+    /* 어느 줄·칸에서 같은 그림이 겹치는지 부드럽게 알려 줘요 */
+    badCells={};
+    for(var r3=0;r3<4;r3++) for(var c3=0;c3<4;c3++)
+      for(var k3=0;k3<4;k3++){
+        if(k3!==c3&&state[r3][k3]===state[r3][c3]) badCells[r3*4+c3]=true;
+        if(k3!==r3&&state[k3][c3]===state[r3][c3]) badCells[r3*4+c3]=true;
+      }
+    draw();
+    var key=state.map(function(row){ return row.join(","); }).join(";");
+    if(key!==lastBadKey){ lastBadKey=key; onWrong(q); }
+    else showHint("같은 줄과 같은 칸에 이미 있는 그림은 넣을 수 없어요.");
   }
   $all("[data-pic]",body).forEach(function(el){
     el.onclick=function(){
       if(session.locked) return;
       if(sel===null){ showHint("먼저 빈칸을 눌러 주세요 👆"); return; }
       state[Math.floor(sel/4)][sel%4]=parseInt(el.getAttribute("data-pic"),10);
+      badCells={};
       sndTap(); draw(); check();
     };
   });
@@ -5645,7 +6202,7 @@ dots:function(q, body){
   });
 },
 coloring:function(q, body){
-  var colors=["#ff5a5a","#ff9e57","#ffd93d","#3dbb96","#4aa3e8","#8f6fd8","#ff8fab","#a96f42"];
+  var colors=["#ff5a5a","#ff9e57","#ffd93d","#3dbb96","#4aa3e8","#8f6fd8","#ff8fab","#a96f42","#ffffff","#343a40","#a5d8ff"];
   var cur=colors[0], painted={};
   var scenes={
     house:'<circle class="region" data-r="sun" cx="330" cy="62" r="40" fill="#fff3c4"/>'+
@@ -5723,7 +6280,49 @@ coloring:function(q, body){
       '<circle class="region" data-r="apple2" cx="238" cy="128" r="16" fill="#ffe3ec"/>'+
       '<circle class="region" data-r="apple3" cx="150" cy="162" r="16" fill="#ffe3ec"/>'+
       '<path class="region" data-r="trunk" d="M184 300 L192 196 L208 196 L216 300Z" fill="#f7e3c8"/>'+
-      '<ellipse class="region" data-r="ground" cx="200" cy="302" rx="176" ry="20" fill="#e6f8ee"/>'
+      '<ellipse class="region" data-r="ground" cx="200" cy="302" rx="176" ry="20" fill="#e6f8ee"/>',
+    owl:'<polygon class="region" data-r="earL" points="128,86 112,30 172,58" fill="#ffe3ec"/>'+
+      '<polygon class="region" data-r="earR" points="272,86 288,30 228,58" fill="#ffe3ec"/>'+
+      '<ellipse class="region" data-r="body" cx="200" cy="170" rx="92" ry="108" fill="#fff7fb"/>'+
+      '<ellipse class="region" data-r="belly" cx="200" cy="216" rx="52" ry="58" fill="#fff3c4"/>'+
+      '<ellipse class="region" data-r="wingL" cx="116" cy="188" rx="30" ry="62" fill="#e2f2ff"/>'+
+      '<ellipse class="region" data-r="wingR" cx="284" cy="188" rx="30" ry="62" fill="#e2f2ff"/>'+
+      '<circle class="region" data-r="eyeL" cx="164" cy="128" r="30" fill="#ffffff"/>'+
+      '<circle class="region" data-r="eyeR" cx="236" cy="128" r="30" fill="#ffffff"/>'+
+      '<circle cx="164" cy="128" r="11" fill="#4a3550"/><circle cx="236" cy="128" r="11" fill="#4a3550"/>'+
+      '<polygon class="region" data-r="beak" points="186,156 214,156 200,178" fill="#ffd93d"/>'+
+      '<rect class="region" data-r="branch" x="66" y="282" width="268" height="20" rx="10" fill="#f7e3c8"/>'+
+      '<circle class="region" data-r="leaf" cx="96" cy="262" r="22" fill="#e6f8ee"/>',
+    boat:'<circle class="region" data-r="sun" cx="66" cy="58" r="34" fill="#fff3c4"/>'+
+      '<ellipse class="region" data-r="cloud" cx="316" cy="62" rx="52" ry="26" fill="#eef6ff"/>'+
+      '<polygon class="region" data-r="flag" points="200,34 248,48 200,64" fill="#ffe3ec"/>'+
+      '<rect class="region" data-r="mast" x="194" y="34" width="12" height="168" fill="#f7e3c8"/>'+
+      '<polygon class="region" data-r="sailBig" points="212,66 212,196 306,196" fill="#ffffff"/>'+
+      '<polygon class="region" data-r="sailSmall" points="188,84 188,196 106,196" fill="#e2f2ff"/>'+
+      '<path class="region" data-r="hull" d="M72 216 L328 216 L292 272 L116 272 Z" fill="#ffe3ec"/>'+
+      '<ellipse class="region" data-r="wave1" cx="120" cy="292" rx="86" ry="18" fill="#e2f2ff"/>'+
+      '<ellipse class="region" data-r="wave2" cx="292" cy="292" rx="86" ry="18" fill="#e6f8ee"/>',
+    icecream:'<circle class="region" data-r="sun" cx="66" cy="58" r="32" fill="#fff3c4"/>'+
+      '<ellipse class="region" data-r="cloud" cx="324" cy="64" rx="50" ry="24" fill="#eef6ff"/>'+
+      '<circle class="region" data-r="cherry" cx="200" cy="42" r="20" fill="#ffe3ec"/>'+
+      '<circle class="region" data-r="scoop1" cx="200" cy="96" r="54" fill="#fff7fb"/>'+
+      '<circle class="region" data-r="scoop2" cx="146" cy="146" r="46" fill="#ffe3ec"/>'+
+      '<circle class="region" data-r="scoop3" cx="254" cy="146" r="46" fill="#e2f2ff"/>'+
+      '<circle class="region" data-r="dot1" cx="182" cy="86" r="10" fill="#fff3c4"/>'+
+      '<circle class="region" data-r="dot2" cx="222" cy="110" r="10" fill="#e6f8ee"/>'+
+      '<polygon class="region" data-r="cone" points="138,178 262,178 200,306" fill="#f7e3c8"/>',
+    turtle:'<ellipse class="region" data-r="sea" cx="200" cy="290" rx="180" ry="24" fill="#e2f2ff"/>'+
+      '<circle class="region" data-r="shell" cx="186" cy="176" r="92" fill="#e6f8ee"/>'+
+      '<circle class="region" data-r="spot1" cx="150" cy="140" r="26" fill="#fff3c4"/>'+
+      '<circle class="region" data-r="spot2" cx="216" cy="128" r="22" fill="#ffe3ec"/>'+
+      '<circle class="region" data-r="spot3" cx="190" cy="206" r="28" fill="#e2f2ff"/>'+
+      '<circle class="region" data-r="head" cx="308" cy="168" r="40" fill="#fff7fb"/>'+
+      '<circle cx="320" cy="156" r="7" fill="#4a3550"/>'+
+      '<path d="M316 182 Q330 190 342 180" stroke="#4a3550" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+      '<ellipse class="region" data-r="leg1" cx="126" cy="264" rx="34" ry="20" fill="#fff7fb"/>'+
+      '<ellipse class="region" data-r="leg2" cx="240" cy="264" rx="34" ry="20" fill="#fff7fb"/>'+
+      '<polygon class="region" data-r="tail" points="98,190 58,210 98,228" fill="#fff7fb"/>'+
+      '<circle class="region" data-r="bubble" cx="348" cy="96" r="18" fill="#eef6ff"/>'
   };
   body.innerHTML='<div class="color-scene"><svg viewBox="0 0 400 320">'+scenes[q.scene]+'</svg></div>'+
     '<div class="palette">'+colors.map(function(c,i){
@@ -5737,9 +6336,16 @@ coloring:function(q, body){
     };
   });
   $all(".region",body).forEach(function(el){
-    el.addEventListener("click",function(){
+    el.setAttribute("tabindex","0");
+    el.setAttribute("role","button");
+    el.setAttribute("aria-label","색칠할 부분");
+    function paint(){
       el.setAttribute("fill",cur);
       painted[el.getAttribute("data-r")]=true; sndTap();
+    }
+    el.addEventListener("click",paint);
+    el.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); paint(); }
     });
   });
   $("#colorDone",body).onclick=function(){
@@ -6198,10 +6804,18 @@ function showDraw(){
       }catch(e){ toast("이 기기에서는 저장이 안 돼요 🙏"); }
     }
     if(!traceSel){ finish(); return; }
+    /* 화면에서 밑그림이 보이던 자리 그대로 저장해요 (그린 선과 어긋나지 않게) */
+    var wrapEl=$("#drawWrap"), wr=wrapEl?wrapEl.getBoundingClientRect():null;
+    var gw=1200, gh=900, gx=(out.width-gw)/2, gy=0;
+    if(wr&&wr.width>0&&wr.height>0){
+      var sc=Math.min(wr.width/400,wr.height/300);
+      gw=400*sc/wr.width*out.width; gh=300*sc/wr.height*out.height;
+      gx=(out.width-gw)/2; gy=(out.height-gh)/2;
+    }
     var svg=traceGuideSVG(traceSel.inner)
       .replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" ');
     var img=new Image();
-    img.onload=function(){ octx.drawImage(img,(out.width-1200)/2,0,1200,900); finish(); };
+    img.onload=function(){ octx.drawImage(img,gx,gy,gw,gh); finish(); };
     img.onerror=finish;
     img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
   };
@@ -6268,7 +6882,11 @@ var PIANO_SONGS=[
   {name:"🚀 별나라 여행",notes:[0,4,7,7,6,5,4,5,2,4,0]},
   {name:"🌈 무지개 다리",notes:[0,2,4,5,7,5,4,2,3,2,1,0]},
   {name:"🍓 딸기 케이크",notes:[4,5,4,2,4,5,7,5,4,2,1,2,0]},
-  {name:"🎈 풍선 타고 둥둥",notes:[0,2,2,4,4,5,4,2,1,1,2,0]}];
+  {name:"🎈 풍선 타고 둥둥",notes:[0,2,2,4,4,5,4,2,1,1,2,0]},
+  {name:"🐑 메리의 어린 양",notes:[2,1,0,1,2,2,2,1,1,1,2,4,4,2,1,0,1,2,2,2,2,1,1,2,1,0]},
+  {name:"🌸 봄바람 살랑",notes:[0,2,4,5,4,2,1,2,0,2,4,4,5,4,2,0]},
+  {name:"🌧️ 빗방울 톡톡",notes:[4,4,2,4,4,2,1,2,4,5,4,2,1,0]},
+  {name:"🌙 달빛 자장가",notes:[4,2,0,2,4,4,2,1,0,1,2,1,0]}];
 function showPiano(){
   var p=me(); if(!p){ showProfiles(); return; }
   ensureProfileShape(p);
@@ -6344,8 +6962,14 @@ function showPiano(){
     };
   });
   $all(".piano-key").forEach(function(el){
+    el.addEventListener("click",function(e){ /* 키보드 전용 */
+      if(e.detail===0) pressKey(el);
+    });
     el.addEventListener("pointerdown",function(e){
-      e.preventDefault();
+      e.preventDefault(); pressKey(el);
+    });
+  });
+  function pressKey(el){
       var i=parseInt(el.getAttribute("data-note"),10), note=PIANO_NOTES[i];
       if(!store.sound) toast("소리 🎵를 켜면 피아노 소리가 들려요");
       bgmDuck(900,0.3);
@@ -6371,8 +6995,7 @@ function showPiano(){
           syncSong();
         }
       }
-    });
-  });
+  }
   syncSong();
 }
 
@@ -6420,10 +7043,20 @@ function parseImportedRecords(text){
   if(!raw||!Array.isArray(raw.profiles)||!raw.profiles.length) return null;
   var profiles=raw.profiles.map(cleanImportedProfile).filter(Boolean);
   if(!profiles.length) return null;
+  var seenId={};
+  profiles.forEach(function(pr){
+    if(seenId[pr.id]) pr.id="p"+Date.now()+rand(99999);
+    seenId[pr.id]=true;
+  });
   var activeId=profiles.some(function(pr){return pr.id===raw.activeId;})?raw.activeId:profiles[0].id;
   return {profiles:profiles,activeId:activeId,
     sound:raw.sound!==false,voice:raw.voice!==false,bgm:raw.bgm!==false,
     voiceStyle:typeof raw.voiceStyle==="string"?raw.voiceStyle:"cute"};
+}
+function applyImportedRecords(parsed){
+  /* 바꾸기 전 기록을 따로 보관해, 잘못 불러와도 되돌릴 여지를 남겨요 */
+  try{ localStorage.setItem(LS_KEY+"BeforeImport", JSON.stringify(store)); }catch(e){}
+  store=parsed; saveStore();
 }
 /* 홈·첫 화면에서 바로 보이는 기록 저장·불러오기 바 (부모님 화면 안에도 그대로 있어요) */
 function recordBarHTML(prefix){
@@ -6461,7 +7094,7 @@ function bindRecordBar(prefix, afterImport){
       fitScreen();
       $("#"+prefix+"ImportNoBtn").onclick=function(){ box.innerHTML=""; sndTap(); fitScreen(); };
       $("#"+prefix+"ImportYesBtn").onclick=function(){
-        store=parsed; saveStore(); sndFanfare();
+        applyImportedRecords(parsed); sndFanfare();
         toast("기록을 불러왔어요 🎉");
         afterImport();
       };
@@ -6640,7 +7273,10 @@ function showParent(tab){
   $all("[data-lv-subject]").forEach(function(el){
     el.onclick=function(){
       var k=el.getAttribute("data-lv-subject");
-      p.levels[k]=parseInt(el.getAttribute("data-lv"),10); saveStore(); sndTap(); showParent(tab);
+      p.levels[k]=parseInt(el.getAttribute("data-lv"),10); saveStore(); sndTap();
+      $all('[data-lv-subject="'+k+'"]').forEach(function(x){
+        x.classList.toggle("sel",x===el);
+      });
     };
   });
   var rb=$("#retryBtn"); if(rb) rb.onclick=function(){ sndTap(); startRetry(); };
@@ -6723,7 +7359,7 @@ function showParent(tab){
           '<button class="btn ghost small" id="importNoBtn">취소</button></div>';
         $("#importNoBtn").onclick=function(){ box.innerHTML=""; sndTap(); };
         $("#importYesBtn").onclick=function(){
-          store=parsed; saveStore(); sndFanfare();
+          applyImportedRecords(parsed); sndFanfare();
           toast("기록을 불러왔어요 🎉");
           showParent("status");
         };
