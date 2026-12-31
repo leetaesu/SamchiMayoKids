@@ -4,8 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="data:,">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff8fab">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>동물마을 배움터 · 만 5세 놀이 학습</title>
+<meta name="description" content="동물 친구들과 함께 한글, 숫자, 영어, 과학을 놀이로 배우는 만 5세 어린이 학습 앱이에요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="동물마을 배움터">
+<meta property="og:title" content="동물마을 배움터 · 만 5세 놀이 학습">
+<meta property="og:description" content="동물 친구들과 함께 한글, 숫자, 영어, 과학을 놀이로 배워요!">
+<meta property="og:url" content="https://leetaesu.github.io/SamchiMayoKids/">
+<meta property="og:image" content="https://leetaesu.github.io/SamchiMayoKids/assets/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="동물마을 배움터 대표 이미지 — 고양이, 토끼, 곰, 펭귄, 여우, 판다 동물 친구들">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="동물마을 배움터 · 만 5세 놀이 학습">
+<meta name="twitter:description" content="동물 친구들과 함께 한글, 숫자, 영어, 과학을 놀이로 배워요!">
+<meta name="twitter:image" content="https://leetaesu.github.io/SamchiMayoKids/assets/og-image.jpg">
+<meta name="twitter:image:alt" content="동물마을 배움터 대표 이미지 — 고양이, 토끼, 곰, 펭귄, 여우, 판다 동물 친구들">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -49,6 +69,11 @@ h1,h2,h3,.jua{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;letter-
   width:60px;height:60px;border-radius:50%;background:#fff;font-size:27px;flex:none;
   display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);
 }
+/* 배경음 음표 버튼: 켜짐은 분홍 테두리, 꺼짐은 회색+빗금으로 한눈에 보여요 */
+.icon-btn.bgm-on{box-shadow:0 0 0 3px #ffc9da,var(--shadow-sm)}
+.icon-btn.bgm-off{filter:grayscale(1);opacity:.55;position:relative}
+.icon-btn.bgm-off::after{content:"";position:absolute;width:62%;height:4px;border-radius:2px;
+  background:#e64980;transform:rotate(-45deg)}
 .topbar{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 .topbar .spacer{flex:1}
 .chip{
@@ -133,6 +158,31 @@ h1,h2,h3,.jua{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;letter-
 .home-card .big{font-size:52px;line-height:1}
 .home-card h3{margin:0;font-size:26px}
 .home-card p{margin:2px 0 0;color:var(--ink2);font-size:16px}
+.record-bar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;
+  background:#e9fbf3;border:3px dashed #7fd8be;border-radius:var(--r);
+  padding:14px 18px;box-shadow:var(--shadow-sm);
+}
+.record-bar .rb-text{flex:1;min-width:200px;text-align:left}
+.record-bar .rb-text h3{margin:0;font-size:24px}
+.record-bar .rb-text p{margin:2px 0 0;color:var(--ink2);font-size:15px}
+.record-bar .rb-confirm{flex-basis:100%}
+.record-bar .rb-confirm:empty{display:none}
+/* 메인 상단 좌측 기록 저장·불러오기 버튼 */
+.topbar.has-record{flex-wrap:wrap}
+.topbar .chip.record-chip{
+  max-width:none;padding:8px 16px;background:#e9fbf3;
+  box-shadow:0 0 0 3px #7fd8be,var(--shadow-sm);white-space:nowrap;
+}
+.topbar .chip.record-chip:active{transform:scale(.96)}
+@media (max-width:640px){
+  .topbar .chip.record-chip{font-size:15px;padding:6px 11px;min-height:44px}
+}
+.record-modal{
+  position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  background:rgba(74,53,80,.45);padding:20px;
+}
+.record-modal .card{max-width:480px;width:100%;text-align:center}
 
 /* ---------- profile ---------- */
 .profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin:18px 0}
@@ -779,13 +829,65 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:2px}
   overflow:hidden;position:relative}
 .draw-wrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .draw-tools{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;justify-content:center}
+.trace-guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.trace-guide svg{width:100%;height:100%;display:block}
+.draw-wrap canvas{z-index:2}
+.trace-chip{position:absolute;top:12px;left:12px;z-index:3;display:none;align-items:center;gap:8px;
+  background:#f3efff;border:3px solid #d8c7ea;border-radius:999px;padding:7px 8px 7px 16px;
+  font-family:"Jua",sans-serif;font-size:17px;color:var(--ink)}
+.trace-chip.show{display:inline-flex}
+.trace-chip button{width:34px;height:34px;border-radius:50%;background:#fff;font-size:16px;flex:none}
+.trace-overlay{position:fixed;inset:0;z-index:80;background:rgba(74,53,80,.42);
+  display:flex;align-items:center;justify-content:center;padding:14px}
+.trace-panel{background:#fffdf9;border-radius:28px;box-shadow:var(--shadow);
+  width:min(940px,100%);max-height:94dvh;display:flex;flex-direction:column;padding:18px}
+.trace-head{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.trace-head h2{margin:0;font-size:clamp(24px,4vw,34px)}
+.trace-cats{flex:none;display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 2px 10px;
+  -webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:thin}
+.trace-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  overscroll-behavior:contain;padding:2px}
+.trace-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:10px}
+.trace-item{background:#fff;border:3px solid #ffe3ec;border-radius:20px;padding:8px 4px 7px;
+  display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink)}
+.trace-item:hover{border-color:#f3b8cd}
+.trace-item.sel{border-color:var(--purple-d);background:#f3efff}
+.trace-item svg{width:100%;height:78px;display:block}
+.trace-item span{font-family:"Jua",sans-serif;font-size:16px;line-height:1.2}
+@media (max-width:640px){
+  .trace-panel{padding:13px;border-radius:22px}
+  .trace-head .muted{display:none}
+  .trace-head h2{font-size:23px}
+  .trace-head .tool-btn{min-height:44px;font-size:15px;padding:6px 12px}
+  .trace-head .icon-btn{width:44px;height:44px;font-size:18px}
+  .trace-grid{grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}
+  .trace-item svg{height:58px}
+  .trace-item span{font-size:14px}
+}
 .color-dot{width:52px;height:52px;border-radius:50%;border:5px solid #fff;box-shadow:var(--shadow-sm);flex:none}
 .color-dot.sel{transform:scale(1.16);border-color:var(--ink)}
 .tool-btn{min-height:52px;padding:8px 18px;border-radius:999px;background:#fff;box-shadow:var(--shadow-sm);
   font-family:"Jua",sans-serif;font-size:19px;color:var(--ink);flex:none}
 .tool-btn.sel{background:var(--purple-d);color:#fff}
-.piano-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:14px}
-.song-row{flex:none;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.piano-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px}
+.song-row{flex:none;display:flex;gap:8px;flex-wrap:nowrap;justify-content:flex-start;align-items:center;
+  max-width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 2px 12px;
+  -webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;
+  scrollbar-width:thin;scrollbar-color:#f3b8cd transparent;cursor:grab}
+.song-row::-webkit-scrollbar{height:8px}
+.song-row::-webkit-scrollbar-thumb{background:#f3b8cd;border-radius:99px}
+.song-row::-webkit-scrollbar-track{background:transparent}
+.song-row:active{cursor:grabbing}
+/* 곡이 많아져도 건반이 좁아지지 않게 곡 버튼만 조금 작게 해요 */
+.song-row .tool-btn{min-height:46px;padding:7px 15px;font-size:17px}
+@media (max-width:640px){
+  .song-row{gap:6px}
+  .song-row .tool-btn{min-height:44px;padding:6px 11px;font-size:15px}
+}
+@media (max-height:500px){
+  .piano-wrap{gap:8px}
+  .song-row .tool-btn{min-height:40px;padding:5px 12px;font-size:15px}
+}
 .piano{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(8,1fr);gap:8px;
   background:#4a3550;border-radius:28px;padding:16px;box-shadow:var(--shadow)}
 .piano-key{background:linear-gradient(180deg,#ffffff,#fff7fb);border-radius:0 0 20px 20px;
@@ -1032,11 +1134,12 @@ body{
    모든 기록은 이 브라우저의 LocalStorage에 저장됩니다.
    ============================================================ */
 var LS_KEY = "animalVillageLearnV1";
-var store = { profiles: [], activeId: null, sound: true, voice: true, voiceStyle: "cute" };
+var store = { profiles: [], activeId: null, sound: true, voice: true, voiceStyle: "cute", bgm: true };
 function loadStore(){
   try{
     var raw = localStorage.getItem(LS_KEY);
     if(raw){ var p = JSON.parse(raw); if(p && p.profiles) store = p; }
+    if(store.bgm===undefined) store.bgm = true;   /* 배경음은 기본 켜짐 */
   }catch(e){ /* 저장소가 막힌 환경에서는 메모리로만 동작 */ }
 }
 function saveStore(){
@@ -1068,44 +1171,325 @@ function toast(msg){
 }
 
 /* ---------- sound & voice ---------- */
+/* 효과음은 Kenney(kenney.nl)의 CC0 소리예요.
+   Interface Sounds(통통 튀는 탭·반짝·아쉬움 소리)와
+   Music Jingles(피치카토·스틸드럼 정답·축하 징글)를 assets/sfx에 넣었어요.
+   파일을 못 불러오는 환경에서는 아래 합성음으로 대신 울려요. */
 var audioCtx=null;
-function beep(freq, t0, dur, type, vol){
-  if(!store.sound) return;
+function ensureAudio(){
   try{
     if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==="suspended") audioCtx.resume();
+  }catch(e){}
+  return audioCtx;
+}
+/* 효과음 전용 통로: 높은 음을 눌러 귀에 거슬리지 않게 하고,
+   컴프레서로 여러 소리가 겹칠 때 갑자기 커지는 부분(튀는 소리)을 눌러요 */
+var sfxBus=null;
+function ensureSfxBus(){
+  if(!ensureAudio()) return null;
+  if(!sfxBus){
+    var lp=audioCtx.createBiquadFilter();
+    lp.type="lowpass"; lp.frequency.value=4600; lp.Q.value=0.4;
+    var comp=audioCtx.createDynamicsCompressor();
+    comp.threshold.value=-20; comp.knee.value=24;
+    comp.ratio.value=5; comp.attack.value=0.004; comp.release.value=0.18;
+    var g=audioCtx.createGain(); g.gain.value=0.85;
+    lp.connect(comp); comp.connect(g); g.connect(audioCtx.destination);
+    sfxBus=lp;
+  }
+  return sfxBus;
+}
+/* 합성음이 한꺼번에 너무 많이 겹치지 않게 세어 둬요(건반 연타 등) */
+var synthVoices=0;
+function beep(freq, t0, dur, type, vol){
+  if(!store.sound) return;
+  try{
+    if(!ensureAudio() || synthVoices>=10) return;
     var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    var t=audioCtx.currentTime+t0, v=vol||0.1;
     o.type=type||"sine"; o.frequency.value=freq;
-    g.gain.setValueAtTime(vol||0.16, audioCtx.currentTime+t0);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+t0+dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(audioCtx.currentTime+t0); o.stop(audioCtx.currentTime+t0+dur+0.05);
+    /* 갑자기 켜지지 않게 부드럽게 올라갔다가 사르르 사라져요(삐 소리 방지) */
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(v,t+0.028);
+    g.gain.exponentialRampToValueAtTime(0.001,t+Math.max(dur,0.05));
+    o.connect(g); g.connect(ensureSfxBus()||audioCtx.destination);
+    synthVoices++;
+    o.onended=function(){ synthVoices=Math.max(0,synthVoices-1); };
+    o.start(t); o.stop(t+dur+0.05);
   }catch(e){}
 }
-function sndCorrect(){ [784,988,1175,1568].forEach(function(f,i){ beep(f,i*0.1,0.38,"triangle",0.17); }); beep(2093,0.42,0.4,"sine",0.1); }
-function sndSoft(){ beep(587,0,0.25,"sine",0.09); beep(523,0.16,0.32,"sine",0.08); }
-function sndTap(){ beep(988,0,0.09,"sine",0.06); beep(1319,0.05,0.1,"sine",0.05); }
-function sndFanfare(){ [784,988,1175,1568,1175,1568,2093].forEach(function(f,i){ beep(f,i*0.13,0.45,"triangle",0.17); }); }
-
-/* 음성 안내: 안내는 한국말로, 영어 단어·글자만 영어 목소리로 읽어요.
-   기기마다 목소리 목록이 달라서, 밝고 상큼한 목소리를 먼저 골라 써요.
-   목소리 스타일(음높이·속도)은 부모님 화면에서 바꿀 수 있어요. */
-var VOICE_STYLES={
-  cute:  {name:"🍓 상큼 귀여움", koPitch:1.52, koRate:0.95, enPitch:1.45, enRate:0.84,
-          sample:"안녕 안녕! 나는 모모야! 오늘도 신나게 놀자!"},
-  baby:  {name:"🍼 아기 모모",   koPitch:1.72, koRate:0.9,  enPitch:1.6,  enRate:0.8,
-          sample:"안녕! 나는 아기 모모야! 같이 놀자, 같이 놀자!"},
-  bright:{name:"🌼 또랑또랑",    koPitch:1.3,  koRate:1.0,  enPitch:1.22, enRate:0.9,
-          sample:"안녕! 나는 모모야. 또랑또랑 읽어 줄게!"},
-  soft:  {name:"🌙 부드러움",    koPitch:1.12, koRate:0.9,  enPitch:1.05, enRate:0.8,
-          sample:"안녕, 나는 모모야. 천천히 부드럽게 읽어 줄게."}
-};
-function voiceStyle(){
-  return VOICE_STYLES[store.voiceStyle]||VOICE_STYLES.cute;
+/* 오르골처럼 부드러운 한 음(화면 전환·토글용) */
+function softChime(freq, delay, vol){
+  if(!store.sound) return;
+  try{
+    if(!ensureAudio() || synthVoices>=8) return;
+    var t=audioCtx.currentTime+(delay||0), v=vol||0.04;
+    synthVoices++;
+    setTimeout(function(){ synthVoices=Math.max(0,synthVoices-1); },1400);
+    /* 배음은 약하게, 시작은 천천히 올려 날카롭지 않게 해요 */
+    [[freq,1],[freq*2,0.2],[freq*3,0.05]].forEach(function(part){
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type="sine"; o.frequency.value=part[0];
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.linearRampToValueAtTime(v*part[1],t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0008,t+1.15);
+      o.connect(g); g.connect(ensureSfxBus()||audioCtx.destination);
+      o.start(t); o.stop(t+1.25);
+    });
+  }catch(e){}
 }
+/* 화면 열기/닫기의 쭉 올라가는 휘파람 소리(open/close)는 삐이익하게 들려서 뺐어요.
+   볼륨은 음성 안내보다 한참 작게 낮췄어요. gains는 파일마다 다른 크기를
+   맞춰서, 같은 정답 소리인데 어떤 때는 유난히 크게 튀지 않게 해요. */
+var SFX={
+  tap:    {files:["tap1.mp3","tap2.mp3"], vol:0.16, gap:60},
+  pop:    {files:["pop1.mp3","pop2.mp3"], vol:0.18, gap:70},
+  soft:   {files:["soft1.mp3","soft2.mp3"], vol:0.14, gap:240},
+  drop:   {files:["drop.mp3"], vol:0.2, gap:100},
+  correct:{files:["correct1.mp3","correct2.mp3","correct3.mp3"],
+           gains:[1,0.68,1.05], vol:0.34, gap:400},
+  fanfare:{files:["fanfare1.mp3","fanfare2.mp3","fanfare3.mp3"],
+           gains:[0.9,1,0.68], vol:0.34, gap:500}
+};
+var sfxBuffers={}, sfxState={}, sfxIdx={};
+function loadSfxFile(file){
+  if(sfxState[file]) return;
+  sfxState[file]="loading";
+  try{
+    if(!ensureAudio()){ sfxState[file]="failed"; return; }
+    fetch("assets/sfx/"+file).then(function(r){
+      if(!r.ok) throw new Error(r.status);
+      return r.arrayBuffer();
+    }).then(function(buf){
+      audioCtx.decodeAudioData(buf, function(decoded){
+        sfxBuffers[file]=decoded; sfxState[file]="ready";
+      }, function(){ sfxState[file]="failed"; });
+    }).catch(function(){ sfxState[file]="failed"; });
+  }catch(e){ sfxState[file]="failed"; }
+}
+var sfxPreloaded=false;
+function preloadSfx(){
+  if(sfxPreloaded) return;
+  sfxPreloaded=true;
+  Object.keys(SFX).forEach(function(k){
+    SFX[k].files.forEach(loadSfxFile);
+  });
+}
+/* Kenney 소리를 울리면 true, 아직 준비 안 됐으면 false(합성음으로 대신).
+   같은 소리가 너무 빨리 겹치면 건너뛰어 연타해도 커지지 않게 해요. */
+var sfxLastAt={}, sfxActive=0;
+function playSfx(name, opts){
+  if(!store.sound) return true;
+  opts=opts||{};
+  var def=SFX[name]; if(!def) return false;
+  var now=Date.now();
+  if(now-(sfxLastAt[name]||0)<(def.gap||80)) return true;
+  if(sfxActive>=5 && name!=="correct" && name!=="fanfare") return true;
+  preloadSfx();
+  var i=(sfxIdx[name]||0)%def.files.length;
+  sfxIdx[name]=i+1;
+  var buffer=sfxBuffers[def.files[i]], chosen=i;
+  if(!buffer){
+    /* 이 파일이 아직이면 준비된 다른 변형이라도 울려요 */
+    for(var j=0;j<def.files.length;j++){
+      if(sfxBuffers[def.files[j]]){ buffer=sfxBuffers[def.files[j]]; chosen=j; break; }
+    }
+  }
+  if(!buffer || !ensureAudio()) return false;
+  try{
+    var src=audioCtx.createBufferSource(), g=audioCtx.createGain();
+    var rate=opts.rate||1;
+    var vol=(opts.vol!=null?opts.vol:def.vol)*((def.gains&&def.gains[chosen])||1);
+    var start=audioCtx.currentTime+(opts.delay||0);
+    var end=start+buffer.duration/rate;
+    src.buffer=buffer;
+    src.playbackRate.value=rate;
+    /* 시작과 끝을 살짝 페이드해 딱딱 끊기는 튀는 소리를 없애요 */
+    g.gain.setValueAtTime(0.0001,start);
+    g.gain.linearRampToValueAtTime(vol,start+0.02);
+    g.gain.setValueAtTime(vol,Math.max(start+0.02,end-0.07));
+    g.gain.linearRampToValueAtTime(0.0001,end);
+    src.connect(g); g.connect(ensureSfxBus()||audioCtx.destination);
+    sfxLastAt[name]=now; sfxActive++;
+    src.onended=function(){ sfxActive=Math.max(0,sfxActive-1); };
+    src.start(start);
+    return true;
+  }catch(e){ return false; }
+}
+function sndTap(){
+  if(!playSfx("tap",{rate:0.97+((sfxIdx.tap||0)%2)*0.03})){
+    softChime(880,0,0.028);
+  }
+}
+function sndPop(rate){
+  /* 음높이를 많이 올리면 날카로워져서 살짝만 올려요 */
+  if(!playSfx("pop",{rate:Math.min(rate||0.98,1.08)})) softChime(1047,0,0.036);
+}
+function sndSoft(){
+  if(!playSfx("soft",{rate:0.94})){ beep(587,0,0.25,"sine",0.06); beep(523,0.16,0.32,"sine",0.055); }
+}
+function sndCorrect(){
+  bgmDuck(1300,0.5);
+  /* 반짝 소리를 겹쳐 울리던 건 튀어서 뺐어요. 징글 하나만 잔잔하게 울려요 */
+  if(!playSfx("correct")){
+    [659,784,988,1175].forEach(function(f,i){ softChime(f,i*0.1,0.05); });
+  }
+}
+function sndFanfare(){
+  bgmDuck(1900,0.5);
+  if(!playSfx("fanfare")){
+    [659,784,988,1175,988,1175,1319].forEach(function(f,i){ softChime(f,i*0.13,0.055); });
+  }
+}
+/* 화면에 들어갈 때는 휘파람 소리 대신 아주 작고 부드러운 오르골 두 음만 울려요 */
+function sndOpen(){ softChime(523.25,0,0.03); softChime(783.99,0.15,0.026); }
+function sndBack(){ softChime(659.25,0,0.028); softChime(523.25,0.14,0.025); }
+function sndDrop(){ if(!playSfx("drop",{rate:0.95})) sndPop(); }
+function sndToggle(){ softChime(739.99,0,0.035); }
+
+/* ---------- 배경음: 잔잔한 오르골 ----------
+   파일 없이 코드로 연주해요. 첫 터치 뒤에 천천히 페이드인되고,
+   음성 안내가 나올 때는 자동으로 작아져요. 부모님 화면에서 끌 수 있어요. */
+var BGM_STEP=0.42;                 /* 8분음표 길이(느긋한 속도) */
+var BGM_CHORDS=[                   /* 8마디 코드와 베이스 음(MIDI) */
+  {bass:41, tones:[53,57,60,64]},  /* Fmaj7 */
+  {bass:45, tones:[57,60,64,67]},  /* Am7 */
+  {bass:50, tones:[50,53,57,60]},  /* Dm7 */
+  {bass:46, tones:[58,62,65,69]},  /* Bbmaj7 */
+  {bass:41, tones:[53,57,60,64]},  /* Fmaj7 */
+  {bass:45, tones:[57,60,64,67]},  /* Am7 */
+  {bass:50, tones:[50,53,57,60]},  /* Dm7 */
+  {bass:48, tones:[48,52,55,59]}   /* Cmaj7 */
+];
+var BGM_ARP=[[0,-1,2,-1,1,-1,3,-1],[0,-1,1,2,-1,3,2,-1]];
+var BGM_MELODY={"0,4":72,"1,2":69,"1,6":67,"2,4":69,"3,2":70,"3,6":69,
+                "4,4":72,"5,2":76,"5,6":72,"6,4":74,"7,2":72,"7,6":71};
+var bgmMaster=null, bgmBus=null, bgmTimer=null, bgmRunning=false;
+var bgmStep=0, bgmNextTime=0, bgmDuckUntil=0, bgmDuckFactor=1, bgmLastFactor=-1;
+function bgmEnabled(){ return store.bgm!==false; }
+function ensureBgmChain(){
+  if(!ensureAudio()) return false;
+  if(bgmMaster) return true;
+  try{
+    bgmBus=audioCtx.createGain(); bgmBus.gain.value=1;
+    var lp=audioCtx.createBiquadFilter();
+    lp.type="lowpass"; lp.frequency.value=3600; lp.Q.value=0.4;
+    bgmMaster=audioCtx.createGain(); bgmMaster.gain.value=0;
+    bgmBus.connect(lp); lp.connect(bgmMaster); bgmMaster.connect(audioCtx.destination);
+    /* 살짝 울리는 공간감(딜레이) */
+    var delay=audioCtx.createDelay(1); delay.delayTime.value=0.34;
+    var fb=audioCtx.createGain(); fb.gain.value=0.22;
+    var wet=audioCtx.createGain(); wet.gain.value=0.16;
+    lp.connect(delay); delay.connect(fb); fb.connect(delay);
+    delay.connect(wet); wet.connect(bgmMaster);
+    return true;
+  }catch(e){ return false; }
+}
+function bgmNote(midi, when, vol, dur, warm){
+  var freq=440*Math.pow(2,(midi-69)/12);
+  var parts=warm?[[1,1],[2,0.18]]:[[1,1],[2,0.34],[3,0.1]];
+  parts.forEach(function(part){
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=warm?"triangle":"sine"; o.frequency.value=freq*part[0];
+    g.gain.setValueAtTime(0.0001,when);
+    g.gain.linearRampToValueAtTime(vol*part[1],when+(warm?0.05:0.014));
+    g.gain.exponentialRampToValueAtTime(0.0008,when+dur);
+    o.connect(g); g.connect(bgmBus);
+    o.start(when); o.stop(when+dur+0.1);
+  });
+}
+function bgmScheduleStep(step, when){
+  var bar=Math.floor(step/8)%8, pos=step%8, chord=BGM_CHORDS[bar];
+  if(pos===0) bgmNote(chord.bass,when,0.055,3.4,true);
+  var arp=BGM_ARP[bar%2][pos];
+  if(arp>=0) bgmNote(chord.tones[arp]+12,when,0.034,2.1,false);
+  var mel=BGM_MELODY[bar+","+pos];
+  if(mel) bgmNote(mel,when,0.062,2.7,false);
+}
+function bgmApplyGain(fadeTau){
+  if(!bgmMaster||!audioCtx) return;
+  var factor=1, now=Date.now();
+  if(now<bgmDuckUntil) factor=Math.min(factor,bgmDuckFactor);
+  try{
+    if(voicePlaying ||
+       ("speechSynthesis" in window && (speechSynthesis.speaking||speechSynthesis.pending)))
+      factor=Math.min(factor,0.3);
+  }catch(e){}
+  if(factor===bgmLastFactor && !fadeTau) return;
+  bgmLastFactor=factor;
+  var target=bgmRunning?0.62*factor:0;
+  try{
+    bgmMaster.gain.cancelScheduledValues(audioCtx.currentTime);
+    bgmMaster.gain.setTargetAtTime(target,audioCtx.currentTime,fadeTau||0.35);
+  }catch(e){}
+}
+/* 정답·피아노·소리 비교 문제처럼 잘 들어야 할 때 배경음을 잠깐 줄여요 */
+function bgmDuck(ms, factor){
+  bgmDuckUntil=Math.max(bgmDuckUntil,Date.now()+(ms||1000));
+  bgmDuckFactor=factor==null?0.4:factor;
+  bgmLastFactor=-1; bgmApplyGain(0.12);
+}
+function bgmTick(){
+  if(!bgmRunning||!audioCtx) return;
+  while(bgmNextTime<audioCtx.currentTime+0.7){
+    bgmScheduleStep(bgmStep,Math.max(bgmNextTime,audioCtx.currentTime+0.03));
+    bgmStep=(bgmStep+1)%64;
+    bgmNextTime+=BGM_STEP;
+  }
+  bgmApplyGain();
+}
+function bgmStop(){
+  if(bgmTimer){ clearInterval(bgmTimer); bgmTimer=null; }
+  if(!bgmRunning) return;
+  bgmRunning=false; bgmLastFactor=-1; bgmApplyGain(0.18);
+}
+function bgmSync(fromGesture){
+  if(!bgmEnabled()||document.hidden){ bgmStop(); return; }
+  if(!ensureBgmChain()) return;
+  if(audioCtx.state!=="running"){
+    if(fromGesture){
+      try{
+        var pr=audioCtx.resume();
+        if(pr&&pr.then) pr.then(function(){ bgmSync(false); }).catch(function(){});
+      }catch(e){}
+    }
+    return;
+  }
+  if(bgmRunning) return;
+  bgmRunning=true;
+  bgmNextTime=audioCtx.currentTime+0.12;
+  bgmLastFactor=-1; bgmApplyGain(0.85);   /* 천천히 스며들듯 시작해요 */
+  bgmTick();
+  bgmTimer=setInterval(bgmTick,200);
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden) bgmStop(); else bgmSync(false);
+});
+/* 첫 화면부터 소리를 미리 받아 두어 첫 탭부터 바로 울리게 해요.
+   배경음은 브라우저 규칙상 첫 터치 뒤에 시작돼요. */
+preloadSfx();
+document.addEventListener("pointerdown", function(){ ensureAudio(); preloadSfx(); bgmSync(true); voicePreload(["greet","guide"]); }, true);
+document.addEventListener("keydown", function(){ ensureAudio(); bgmSync(true); }, true);
+bgmSync(false);
+
+/* 음성 안내: 미리 만들어 둔 MP3 음성을 재생해요.
+   ko-KR-SunHiNeural 음성으로 속도 +15%, 음높이 +15Hz로 생성한
+   단어·숫자·고정 문구 조각을 assets/audio/voice 팩에 넣어 두고,
+   문장을 조각으로 나눠 이어서 들려줘요. 같은 문구는 재사용해요.
+   아이 이름처럼 미리 만들 수 없는 문구만 기기 음성으로 읽어요. */
+var VOICE_SAMPLE="안녕 안녕! 나는 모모야! 오늘도 신나게 놀자!";
+var VOICE_PACKS=["greet", "etc", "qa", "story", "guide", "hangul", "math", "english"];
+var VOICE_CLIPS=[["민지가 사과 세 개 중 하나를 먹었어요 남은 사과는 몇 개일까요",3,15506,4515],["거북이가 천천히 걸어 토끼를 이겼어요 이긴 동물은 누구일까요",3,23984,4553],["생일 케이크에 초가 다섯 개 꽂혀 있어요 초는 몇 개일까요",3,33004,4267],["대문자를 손가락으로 눌러 짝꿍 소문자까지 선을 그어 이어요",4,143852,3874],["씨앗에 물을 주자 새싹이 났어요 먼저 한 일은 무엇일까요",3,28697,4147],["그림을 손가락으로 눌러 알맞은 단어까지 선을 그어 이어요",4,200,3705],["같은 줄과 같은 칸에 이미 있는 그림은 넣을 수 없어요",4,30856,3029],["강아지가 공을 물고 달려요 강아지가 물고 있는 것은",3,3685,3871],["고양이가 지붕 위에서 자요 고양이는 어디에서 자나요",3,11472,3874],["케이크 만들기 순서에서 잘못 들어간 명령을 찾아요",1,13663,2909],["화살표 명령대로 로봇이 움직이면 어디에 도착할까요",4,99691,3261],["나무를 가운데 두고 위아래 왼쪽 오른쪽을 살펴봐요",4,134898,3228],["씨앗 키우기 순서에서 잘못 들어간 명령을 찾아요",1,16732,2850],["그림 그리기 순서에서 잘못 들어간 명령을 찾아요",1,22492,2824],["로봇 춤추기 순서에서 잘못 들어간 명령을 찾아요",1,25476,2898],["동화책을 읽고 잠이 들었어요 자기 전에 한 일은",3,37431,3595],["동물인지 과일인지 탈것인지 음식인지 생각해 봐요",4,36285,4076],["학교 가기 순서에서 잘못 들어간 명령을 찾아요",1,19742,2590],["소리 듣기 버튼을 눌러 두 소리를 비교해 봐요",4,88968,2556],["씩 작아지는 규칙이에요 앞 수에서 생각해 봐요",6,214128,2821],["양치하기 순서에서 잘못 들어간 명령을 찾아요",1,10801,2702],["한자를 눌러 알맞은 뜻까지 선을 그어 이어요",4,117199,2567],["연한 한자 위에 손가락으로 천천히 그려 봐요",4,121919,2633],["연한 글자 위에 손가락으로 천천히 그려 봐요",4,157148,2682],["연한 숫자 위에 손가락으로 천천히 그려 봐요",4,170108,2653],["씩 커지는 규칙이에요 앞 수에서 생각해 봐요",6,211296,2672],["안녕 안녕 나는 모모야 오늘도 신나게 놀자",0,25934,4600],["비가 와서 우산을 폈어요 우산을 편 까닭은",3,7716,3596],["버스가 정류장에 멈췄어요 버스가 멈춘 곳은",3,20181,3643],["규칙을 찾아요 다음에 올 그림은 무엇일까요",4,13460,3477],["방금 본 카드가 어디 있었는지 기억해 봐요",4,42808,2598],["좋아하는 색을 고르고 그림을 눌러 색칠해요",4,53563,2619],["색깔 동그라미를 먼저 누르고 그림을 눌러요",4,56342,2676],["물건을 알맞은 분리수거 통에 끌어다 놓아요",4,71055,2503],["하나씩 읽으며 어울리지 않는 것을 찾아봐요",4,110308,2424],["크다의 반대는 작다예요 천천히 생각해 봐요",4,140122,3570],["깜깜한 곳에 혼자 있어요 어떤 기분일까요",2,276950,3475],["갑자기 큰 소리가 났어요 어떤 기분일까요",2,296956,3455],["토끼가 당근을 먹어요 누가 당근을 먹나요",3,200,3325],["빈칸을 누르고 알맞은 그림을 골라 채워요",4,27974,2722],["퍼즐 조각을 그림자 자리에 끌어다 놓아요",4,61432,2533],["먼저 일어난 일부터 차례로 끌어다 놓아요",4,66509,2392],["글자 모양이 비슷해요 천천히 비교해 봐요",4,147886,3381],["숫자 아래 그림 개수를 세어 비교해 봐요",4,181626,2520],["숫자를 읽고 어느 쪽이 큰지 생각해 봐요",4,184306,2472],["흐려진 그림을 빼고 남은 것을 세어 봐요",4,195212,2252],["그림을 보고 이름을 소리 내어 말해 봐요",5,120351,2231],["빨강과 노랑을 섞으면 무슨 색이 될까요",1,28534,2285],["빨강과 파랑을 섞으면 무슨 색이 될까요",1,33283,2326],["파랑과 노랑을 섞으면 무슨 색이 될까요",1,38072,2310],["빨강과 하양을 섞으면 무슨 색이 될까요",1,42818,2300],["파랑과 하양을 섞으면 무슨 색이 될까요",1,47675,2282],["검정과 하양을 섞으면 무슨 색이 될까요",1,52449,2367],["주황과 노랑을 섞으면 무슨 색이 될까요",1,57188,2290],["초록과 파랑을 섞으면 무슨 색이 될까요",1,62161,2313],["비가 그친 뒤 하늘에 뜨는 일곱 빛깔은",2,64784,2259],["신호등이 빨간불이면 어떻게 해야 할까요",2,190713,2373],["배터리가 다 닳으면 어떻게 해야 할까요",2,199017,2201],["친구와 헤어지게 됐어요 어떤 기분일까요",2,271504,3361],["밤늦게까지 깨어 있어요 어떤 기분일까요",2,287479,3355],["열이 나고 몸이 아파요 어떤 기분일까요",2,292412,3260],["엄마가 꼭 안아 줬어요 어떤 기분일까요",2,302145,3301],["조각 모양과 그림자 모양을 비교해 봐요",4,64125,2224],["왼쪽 글자와 모양이 똑같은 것을 찾아요",4,165702,2445],["전체에서 아는 수를 빼면 빈칸이 나와요",4,188814,2324],["일월화수목금토 요일 순서를 떠올려 봐요",4,212536,2807],["주황과 노랑을 섞으면 연주황색이 돼요",1,59638,2363],["나무가 햇빛으로 양분을 만드는 부분은",2,36603,2210],["나뭇잎이 빨갛고 노랗게 물드는 계절은",2,69518,2362],["활로 줄을 문질러 소리를 내는 악기는",2,179177,2104],["생일 선물을 받았어요 어떤 기분일까요",2,265828,3309],["그림을 알맞은 바구니에 끌어다 놓아요",4,34045,2080],["카드를 뒤집어 같은 그림 짝을 찾아요",4,40521,2127],["리듬 규칙을 찾아 다음 박자를 골라요",4,83955,2418],["반복 규칙을 찾아 다음 명령을 골라요",4,105205,2323],["화살표가 어떤 순서로 반복되는지 봐요",4,107688,2460],["가장 먼저 해야 하는 명령을 찾아봐요",4,114985,2054],["동물 친구는 나무의 어느 쪽에 있나요",4,132542,2196],["손가락으로 하나씩 짚으면서 세어 봐요",4,175982,2365],["단어를 순서대로 놓아 문장을 만들어요",4,215503,2304],["왼쪽 위 글자와 똑같은 모양을 찾아요",4,217967,2298],["라고 말하면서 빈칸 소리를 들어 봐요",5,115610,2289],["괜찮아 괜찮아 천천히 다시 해 보자",0,15580,3649],["빨강과 노랑을 섞으면 주황색이 돼요",1,30979,2144],["빨강과 파랑을 섞으면 보라색이 돼요",1,35769,2143],["파랑과 노랑을 섞으면 초록색이 돼요",1,40542,2116],["빨강과 하양을 섞으면 분홍색이 돼요",1,45278,2237],["파랑과 하양을 섞으면 하늘색이 돼요",1,50117,2172],["초록과 파랑을 섞으면 청록색이 돼요",1,64634,2317],["날지 못하지만 헤엄을 잘 치는 새는",2,28028,2261],["흙 위로 쏙 올라오는 작은 싹이에요",2,34352,2091],["사막에서 몸에 물을 저장하는 식물은",2,49073,2154],["길을 건널 때 먼저 봐야 하는 것은",2,121455,2050],["물놀이를 하기 전에 해야 하는 것은",2,132796,1754],["제자리에서 뜨고 내릴 수 있는 것은",2,258961,1897],["장난감을 빼앗겼어요 어떤 기분일까요",2,282136,3348],["마지막 글자 과로 시작하는 말이에요",3,46323,2104],["마지막 글자 나로 시작하는 말이에요",3,51724,2094],["마지막 글자 끼로 시작하는 말이에요",3,56930,2012],["마지막 글자 산로 시작하는 말이에요",3,62232,2173],["마지막 글자 도로 시작하는 말이에요",3,67566,2030],["마지막 글자 교로 시작하는 말이에요",3,72714,2100],["마지막 글자 다로 시작하는 말이에요",3,78206,2105],["마지막 글자 개로 시작하는 말이에요",3,83502,2067],["마지막 글자 거로 시작하는 말이에요",3,88869,2087],["마지막 글자 차로 시작하는 말이에요",3,94233,2071],["그림이 어떤 순서로 반복되는지 봐요",4,17097,2189],["그림자 모양의 귀와 몸통을 살펴봐요",4,21425,2172],["점선을 따라 천천히 한 바퀴 돌아요",4,59178,2094],["박자가 어떤 순서로 반복되는지 봐요",4,86533,2275],["하나씩 세어 봐요 모두 몇 개일까요",4,172921,2901],["소리를 한 번 더 들어 봐요 정답은",7,74291,2069],["검정과 하양을 섞으면 회색이 돼요",1,54976,2052],["강아지는 무엇으로 냄새를 맡을까요",2,200,2131],["식물이 자라는 데 꼭 필요한 것은",2,44667,2026],["겨울에 하늘에서 내리는 하얀 것은",2,60801,1920],["젖은 손으로 만지면 안 되는 것은",2,136440,1856],["자전거를 탈 때 머리에 쓰는 것은",2,139994,2200],["밥을 먹기 전에 씻어야 하는 것은",2,144049,1804],["양쪽을 늘였다 줄였다 하는 악기는",2,183103,1974],["날씨가 추우면 어떤 옷을 입을까요",2,195151,2058],["바나나 나로 시작하는 말을 찾아요",3,48587,2977],["무지개 개로 시작하는 말을 찾아요",3,80471,2871],["햄버거 거로 시작하는 말을 찾아요",3,85729,2980],["그림 이름을 소리 내어 말해 봐요",4,4065,1774],["막힌 벽을 피해 빈 길로 가 봐요",4,25912,1902],["점선을 따라 손가락으로 그려 봐요",4,45566,1940],["점 하나하나를 천천히 따라가 봐요",4,47666,2004],["무엇으로 만들어졌는지 생각해 봐요",4,73718,2016],["동전을 세어 모두 얼마인지 찾아요",4,75894,1985],["악기 그림과 이름을 선으로 이어요",4,79928,1936],["악기 이름을 소리 내어 말해 봐요",4,82024,1771],["도레미파솔라시 순서를 떠올려 봐요",4,93413,2065],["손뼉이 모두 몇 번인지 세어 봐요",4,95638,1940],["명령 카드를 차례로 끌어다 놓아요",4,112892,1933],["처음 수와 남은 수를 비교해 봐요",4,191298,1896],["십의 자리부터 천천히 계산해 봐요",4,197624,2131],["다음으로 작은 숫자를 찾아 눌러요",6,205126,2067],["소리를 따라 말하면서 그림을 봐요",7,81544,1990],["잘하고 있어요 한 번 더 파이팅",0,22581,3193],["동그라미 모양을 따라 그려 봐요",1,67111,1759],["직사각형 모양을 따라 그려 봐요",1,89392,1871],["사다리꼴 모양을 따라 그려 봐요",1,99852,1852],["를 가리켜요 긴 바늘을 살펴봐요",1,115401,1902],["물속에서 꼬리를 흔들며 헤엄쳐요",2,6411,2083],["새끼에게 젖을 먹이는 포유류예요",2,25956,1912],["꽃이 지고 나면 무엇이 생길까요",2,40733,1871],["햇빛과 물이 있어야 쑥쑥 자라요",2,46853,2060],["자석의 같은 극끼리 가까이 하면",2,117587,1884],["차를 탈 때 꼭 매야 하는 것은",2,125484,1891],["불이 나면 전화해야 하는 번호는",2,129105,1838],["기침을 할 때 가려야 하는 것은",2,150916,1815],["건반을 눌러 소리를 내는 악기는",2,164538,1915],["입으로 불어 소리를 내는 악기는",2,176007,1686],["배가 고프면 어떻게 해야 할까요",2,206418,1924],["사과 과로 시작하는 말을 찾아요",3,43236,2927],["토끼 끼로 시작하는 말을 찾아요",3,53978,2792],["우산 산로 시작하는 말을 찾아요",3,59102,2970],["포도 도로 시작하는 말을 찾아요",3,64565,2841],["학교 교로 시작하는 말을 찾아요",3,69756,2798],["바다 다로 시작하는 말을 찾아요",3,74974,3072],["기차 차로 시작하는 말을 찾아요",3,91116,2957],["그림의 모양과 색을 비교해 봐요",4,7510,1878],["숫자 순서대로 점을 눌러 이어요",4,49830,1935],["가장 먼저 일어난 일을 찾아봐요",4,69061,1834],["손가락으로 한 칸씩 따라가 봐요",4,103112,1933],["수도는 그 나라의 중심 도시예요",4,124712,1887],["국기의 색과 모양을 떠올려 봐요",4,130487,1895],["글자 모양을 하나씩 비교해 봐요",4,161990,1875],["를 천천히 말해 봐요 첫 글자는",5,128160,1966],["돈을 세어 모두 얼마인지 찾아요",1,206524,1927],["을 가리켜요 긴 바늘을 살펴봐요",1,208611,2930],["우와 노래를 끝까지 연주했어요",0,36571,2785],["마름모 모양을 따라 그려 봐요",1,86057,1679],["오각형 모양을 따라 그려 봐요",1,93087,1726],["육각형 모양을 따라 그려 봐요",1,96450,1743],["꽃에서 꿀을 모아 오는 곤충은",2,15794,1750],["애벌레가 자라면 무엇이 될까요",2,19569,1835],["날개로 물속을 날듯이 헤엄쳐요",2,30449,2040],["열매 속에 씨앗이 들어 있어요",2,42764,1743],["통통한 몸에 물을 가득 담아요",2,51387,1842],["버섯은 식물이 아니라 균류예요",2,55783,1785],["빨주노초파남보 일곱 빛깔이에요",2,67203,2155],["얼마나 덥고 추운지 알려 줘요",2,78755,1851],["철로 만든 것이 자석에 붙어요",2,104589,1871],["물이 꽁꽁 얼면 무엇이 될까요",2,110208,1802],["차가워지면 단단한 얼음이 돼요",2,112170,1869],["종이는 불이 붙으면 활활 타요",2,115582,1845],["쓰레기는 어디에 버려야 할까요",2,161133,1865],["흰 건반과 검은 건반이 있어요",2,166613,1999],["줄을 튕겨 소리를 내는 악기는",2,168772,1671],["바람을 넣고 빼며 소리를 내요",2,185237,1763],["비가 오면 무엇을 써야 할까요",2,187160,1810],["선물을 받으면 마음이 환해져요",2,269297,2047],["눈물이 날 것 같은 기분이에요",2,275025,1765],["문장을 천천히 다시 읽어 봐요",3,41186,1890],["와 정반대인 말을 생각해 봐요",3,121146,1797],["그림을 하나씩 천천히 살펴봐요",4,11362,1938],["미로에서 별까지 길을 찾아가요",4,23757,1995],["묶음마다 세고 모두 더해 봐요",4,97738,1793],["단어를 한 글자씩 비교해 봐요",4,159990,1840],["그림을 모두 합쳐서 세어 봐요",4,193354,1698],["모양의 뾰족한 곳을 세어 봐요",4,208680,1732],["시계를 보고 몇 시인지 찾아요",4,210572,1804],["를 천천히 말해 봐요 첫소리는",5,96490,1879],["를 계산하고 그다음을 계산해요",6,195256,1915],["빈칸에 들어갈 수는 무엇일까요",6,209299,1837],["소리로 시작하는 그림을 찾아요",7,62205,1824],["소리로 시작하는 단어를 찾아요",7,65832,1824],["을 천천히 말해 봐요 첫소리는",5,130467,2768],["을 계산하고 그다음을 계산해요",6,217292,2271],["과 정반대인 말을 생각해 봐요",3,153347,1762],["세모 모양을 따라 그려 봐요",1,70557,1620],["네모 모양을 따라 그려 봐요",1,73724,1603],["하트 모양을 따라 그려 봐요",1,79867,1527],["타원 모양을 따라 그려 봐요",1,82873,1626],["일 이 삼 차례로 세어 봐요",1,177997,1768],["겨울에 긴 잠을 자는 동물은",2,11978,1674],["겨울잠을 자며 봄을 기다려요",2,13812,1822],["윙윙 날아다니며 꿀을 모아요",2,17704,1705],["번데기를 거쳐 날개가 생겨요",2,21564,1859],["박쥐는 새일까요 포유류일까요",2,23583,2213],["버섯은 식물일까요 균류일까요",2,53389,2234],["일 년 중 가장 더운 계절은",2,73660,1732],["뼈가 몸의 기둥 역할을 해요",2,98651,1556],["가벼운 나무는 물 위에 떠요",2,101523,1642],["얼음이 녹으면 무엇이 될까요",2,106620,1695],["도움을 받았을 때 하는 말은",2,147541,1615],["도서관에서 지켜야 하는 것은",2,157713,1660],["여섯 줄을 손가락으로 튕겨요",2,170603,1747],["두드려서 소리를 내는 악기는",2,172510,1717],["초록불이 될 때까지 기다려요",2,193246,1745],["아픈 사람을 치료하는 사람은",2,212941,1571],["맛있는 음식을 만드는 사람은",2,222301,1668],["얼굴이 뜨거워지는 기분이에요",2,285644,1675],["그림자를 보고 주인을 찾아요",4,19446,1819],["큰 돈부터 차례로 더해 봐요",4,78039,1729],["소리를 한 번 더 들어 봐요",4,91684,1569],["한자 모양을 천천히 살펴봐요",4,119926,1833],["국기의 색과 모양을 살펴봐요",4,128529,1798],["반대말끼리 선을 그어 이어요",4,138286,1676],["이 색깔은 영어로 무엇일까요",4,151427,1700],["이 동물은 영어로 무엇일까요",4,153287,1769],["이 과일은 영어로 무엇일까요",4,155216,1772],["빈칸에 들어갈 숫자를 찾아요",4,186938,1716],["둥글둥글 굴러가는 모양이에요",4,201523,1812],["네모난 상자 같은 모양이에요",4,205182,1656],["으로 시작하는 그림을 찾아요",5,99204,1662],["를 손가락으로 따라 써 봐요",5,110123,1633],["빈칸에 들어갈 글자를 찾아요",5,113630,1820],["에서 하나 거꾸로 세어 봐요",6,183871,1619],["을 손가락으로 따라 써 봐요",6,188829,1618],["작은 숫자부터 차례로 눌러요",6,197331,1791],["힌트를 보고 다시 해 보자",0,20861,1560],["1월부터 차례로 세어 봐요",1,9076,1565],["별 모양을 따라 그려 봐요",1,76883,1510],["을 한자로 쓰면 무엇일까요",1,180495,1735],["를 한자로 쓰면 무엇일까요",1,202939,1746],["개구리의 새끼는 무엇일까요",2,4613,1638],["밤에 눈이 잘 보이는 새는",2,8654,1574],["씨앗에서 처음 나오는 것은",2,32649,1543],["차가운 겨울에 펑펑 내려요",2,62881,1743],["물놀이하기 좋은 계절이에요",2,75552,1628],["음악 소리도 여기서 들어요",2,82036,1602],["딱딱한 음식도 잘게 부숴요",2,91333,1841],["몸을 지탱하는 단단한 것은",2,96762,1729],["초록불이 켜졌는지 확인해요",2,123665,1659],["몸을 풀어야 다치지 않아요",2,134710,1570],["머리를 지켜 주는 모자예요",2,142354,1535],["길의 안전을 지키는 사람은",2,216353,1508],["밭에서 농사를 짓는 사람은",2,225337,1594],["조용히 책을 읽는 곳이에요",2,230299,1621],["프로펠러가 빙글빙글 돌아요",2,261018,1799],["하나만 다른 그림을 찾아요",4,9548,1654],["이 국기는 어느 나라일까요",4,126759,1610],["빠진 글자를 끌어다 놓아요",5,111916,1554],["다음에 오는 숫자를 찾아요",6,182178,1533],["큰 숫자부터 거꾸로 눌러요",6,199282,1713],["라고 해요 따라 말해 봐요",7,79907,1477],["그림을 떠올려 봐요 뜻은",1,170904,1534],["을 뜻하는 한자를 찾아요",1,172598,1565],["를 뜻하는 한자를 찾아요",1,199965,1617],["킁킁 냄새 맡는 곳이에요",2,2491,1962],["어두운 밤에 사냥을 해요",2,10388,1430],["넓은 잎이 햇빛을 받아요",2,38973,1600],["비를 막아 주는 도구예요",2,59228,1413],["온몸에 피를 보내는 것은",2,86523,1494],["깜빡깜빡하며 세상을 봐요",2,94918,1684],["같은 극은 서로 밀어내요",2,119631,1664],["소방서 번호는 119예요",2,131103,1533],["팔꿈치로 가리고 기침해요",2,152891,1596],["책 읽는 사람을 배려해요",2,159533,1440],["턱에 대고 활을 움직여요",2,181441,1502],["비를 막아 주는 것이에요",2,189130,1423],["어두워지면 무엇을 켤까요",2,202969,1679],["병원에서 만날 수 있어요",2,214672,1521],["학교에서 가르치는 사람은",2,219232,1475],["책을 빌릴 수 있는 곳은",2,228702,1437],["페달을 밟아 가는 탈것은",2,255915,1504],["다음 숫자를 찾아 눌러요",4,51925,1478],["이 그림의 이름을 찾아요",4,164025,1517],["숫자 모양을 잘 살펴봐요",4,168307,1641],["이 모양의 이름을 찾아요",4,199915,1448],["뾰족한 곳이 세 군데예요",4,203495,1527],["의 첫소리 글자를 찾아요",5,94734,1596],["앞에 오는 숫자를 찾아요",6,180487,1531],["에서 하나 더 세어 봐요",6,185650,1398],["의 짝꿍 소문자를 찾아요",7,67816,1611],["조금만 더 생각해 볼까",0,19389,1312],["장식을 마을에 놓았어요",0,34962,1449],["동그라미 모양을 찾아요",1,69030,1367],["직사각형 모양을 찾아요",1,91423,1504],["사다리꼴 모양을 찾아요",1,101864,1461],["비가 올 때 쓰는 것은",2,57728,1340],["단풍이 드는 계절이에요",2,72040,1460],["음식을 잘게 씹는 것은",2,89662,1511],["빛과 색깔을 보는 곳은",2,93334,1424],["따뜻해지면 물로 변해요",2,108475,1573],["몸을 단단히 잡아 줘요",2,127535,1410],["마음을 전하는 인사예요",2,149316,1440],["이를 깨끗이 닦는 것은",2,154647,1436],["둥둥 두드리는 악기예요",2,174387,1460],["전기를 다시 채워 줘요",2,201378,1431],["방을 환하게 밝혀 줘요",2,204808,1450],["맛있게 먹고 힘을 내요",2,208502,1393],["소방차를 타고 달려가요",2,211269,1512],["의사와 간호사가 있어요",2,233487,1471],["소포도 보낼 수 있어요",2,239672,1444],["친구들과 공부하는 곳은",2,241276,1537],["교실에서 수업을 들어요",2,242973,1406],["깜짝 놀라는 기분이에요",2,300571,1414],["더 작은 숫자를 찾아요",4,180014,1452],["모양을 천천히 살펴봐요",4,206998,1522],["글자를 순서대로 놓아요",5,126481,1519],["소리로 시작하는 단어는",7,64189,1483],["우와 빛나는 별이에요",0,10822,2303],["마름모 모양을 찾아요",1,87896,1336],["오각형 모양을 찾아요",1,94973,1317],["육각형 모양을 찾아요",1,98353,1339],["두근두근 뛰고 있어요",2,88177,1325],["전기가 흘러 위험해요",2,138456,1378],["비누로 깨끗이 씻어요",2,146013,1368],["자기 전에도 꼭 해요",2,156243,1310],["몸을 따뜻하게 감싸요",2,197369,1488],["교실에서 수업을 해요",2,220867,1274],["채소와 곡식을 길러요",2,227091,1451],["물건을 사고파는 곳은",2,235118,1408],["맛있는 음식도 많아요",2,236686,1444],["날개로 하늘을 날아요",2,248724,1244],["바다를 다니는 탈것은",2,250128,1368],["철길을 달리는 탈것은",2,252948,1373],["똑같은 그림을 찾아요",4,5999,1351],["더 큰 숫자를 찾아요",4,178507,1347],["소리로 시작하는 말은",5,101026,1289],["똑같은 글자를 찾아요",5,107738,1456],["를 천천히 읽어 봐요",5,124974,1347],["씩 뛰어 세며 눌러요",6,201155,1281],["우와아 정말 멋져요",0,2420,2267],["참 잘했어요 짝짝짝",0,8251,2411],["우와 모두 끝냈어요",0,30694,2166],["세모 모양을 찾아요",1,72337,1227],["네모 모양을 찾아요",1,75487,1236],["하트 모양을 찾아요",1,81554,1159],["타원 모양을 찾아요",1,84659,1238],["은 무슨 요일일까요",1,118913,1286],["숫자 몇인지 찾아요",1,176499,1338],["온도를 재는 도구는",2,77340,1255],["킁킁 냄새를 맡아요",2,85043,1320],["불에 잘 타는 것은",2,114199,1223],["정해진 곳에 버려요",2,163158,1220],["빵빠레 소리가 나요",2,177853,1164],["아플 때 가는 곳은",2,232080,1247],["편지를 보내는 곳은",2,238290,1222],["소방차가 있는 곳은",2,244539,1224],["불이 나면 출동해요",2,245923,1275],["하늘을 나는 탈것은",2,247358,1206],["물 위에 떠서 가요",2,251656,1132],["두 바퀴로 굴러가요",2,257579,1222],["우주로 가는 탈것은",2,262977,1196],["별나라까지 날아가요",2,264333,1335],["심장이 두근두근해요",2,280585,1391],["의 반대말을 찾아요",3,119672,1314],["에 들어 있는 모음",5,103195,1263],["소리가 나는 글자는",5,105521,1326],["다음 숫자를 찾아요",6,177971,1260],["strawberry",7,13226,755],["watermelon",7,29211,883],["x mas tree",7,40699,998],["는 무슨 요일일까요",1,205033,1331],["반짝반짝 최고예요",0,4847,1567],["대단해요 대단해요",0,6574,1517],["우와 정말 잘했어",0,13285,2135],["스티커를 받았어요",0,33020,1150],["그림이 완성됐어요",0,39516,1207],["별 모양을 찾아요",1,78553,1154],["다음 달을 찾아요",1,111941,1097],["다음 음을 찾아요",1,130590,1076],["을 따라 써 봐요",1,175349,990],["의 수도를 찾아요",1,197466,1042],["의 국기를 찾아요",1,198668,1137],["를 따라 써 봐요",1,201742,1037],["소리를 듣는 곳은",2,80766,1110],["냄새를 맡는 곳은",2,83798,1085],["자석에 붙는 것은",2,103325,1104],["불을 끄는 사람은",2,210055,1054],["눈이 자꾸 감겨요",2,290994,1258],["마음이 따뜻해져요",2,305606,1149],["씩 거꾸로 눌러요",6,202596,1208],["ice cream",7,21206,999],["butterfly",7,25522,791],["첫 글자를 찾아요",7,76520,1207],["앞 달을 찾아요",1,113198,1012],["물에 뜨는 것은",2,100367,996],["교통정리도 해요",2,218021,1051],["주방에서 일해요",2,224129,1048],["칙칙폭폭 달려요",2,254481,1274],["푹 쉬어야 해요",2,295832,964],["elephant",7,7063,887],["umbrella",7,24046,714],["airplane",7,41857,862],["소리로 시작해요",7,77887,1099],["짠 정답이에요",0,200,2060],["그림을 찾아요",5,123851,963],["씩 더해 봐요",6,179391,936],["는 얼마일까요",6,192058,1079],["은 얼마일까요",6,193297,1052],["부터 시작해요",6,203964,1002],["모양을 찾아요",6,207353,954],["bicycle",7,19612,801],["색깔을 찾아요",7,71761,946],["모모 고양이",0,40883,845],["여우비 여우",0,45133,927],["짧은 바늘은",1,114370,871],["뜻을 찾아요",1,169915,829],["읽는 소리는",1,174323,866],["똑같은 단어",5,118059,976],["똑같은 글자",5,119195,996],["로 시작해요",5,122742,949],["rabbit",7,8770,444],["banana",7,16954,642],["violin",7,22365,765],["orange",7,33269,684],["flower",7,34113,570],["yellow",7,34843,716],["pencil",7,35719,596],["purple",7,39249,564],["의 소문자는",7,69587,952],["색은 영어로",7,70699,902],["마지막 글자",3,155269,956],["토토 토끼",0,41888,847],["펭펭 펭귄",0,44004,969],["판판 판다",0,46220,934],["아이스크림",0,52184,783],["를 찾아요",5,104618,743],["을 찾아요",6,187940,729],["apple",7,5694,565],["panda",7,9374,604],["grape",7,10138,724],["tiger",7,11022,600],["brown",7,12410,656],["peach",7,15474,610],["yo yo",7,16244,550],["lemon",7,27136,594],["queen",7,27890,461],["zebra",7,37249,572],["juice",7,38441,648],["green",7,42879,564],["house",7,43603,712],["곰곰 곰",0,42895,949],["해바라기",0,60324,690],["회전목마",0,62611,771],["큰 나무",0,65841,770],["예쁜 집",0,66771,705],["동그라미",1,200,664],["직사각형",1,5279,838],["사다리꼴",1,8086,830],["바이올린",1,133297,765],["아코디언",1,134222,815],["이탈리아",1,195950,669],["강아지가",3,126151,736],["자전거를",3,132082,777],["날아가요",3,142508,686],["케이크를",3,144080,658],["물고기가",3,144898,788],["물속에서",3,145846,801],["헤엄쳐요",3,146807,708],["학교에서",3,147675,751],["친구들과",3,148586,763],["공부해요",3,149509,686],["아보카도",5,1647,771],["파인애플",5,19576,789],["팬케이크",5,25773,801],["헬리콥터",5,34611,817],["kite",7,14141,486],["bear",7,14787,527],["moon",7,20573,473],["tree",7,24920,442],["blue",7,26473,503],["pink",7,30254,630],["star",7,31763,518],["lion",7,32441,668],["nose",7,36475,614],["book",7,37981,300],["frog",7,39973,566],["색이에요",7,73460,671],["무지개",0,47314,588],["반짝별",0,48062,752],["유니콘",0,49693,729],["거북이",0,50582,644],["부엉이",0,56480,584],["팔레트",0,57224,716],["트로피",0,59512,652],["케이크",0,64213,659],["관람차",0,67636,776],["마름모",1,4510,609],["오각형",1,6277,709],["육각형",1,7146,780],["10월",1,109637,555],["11월",1,110352,603],["12월",1,111115,666],["오늘이",1,117463,568],["일요일",1,120359,680],["월요일",1,121199,688],["화요일",1,122047,654],["수요일",1,122861,690],["목요일",1,123711,654],["금요일",1,124525,672],["토요일",1,125357,678],["피아노",1,131826,553],["마이크",1,135197,652],["가운데",1,147005,613],["눈송이",1,155866,650],["워싱턴",1,185986,743],["베이징",1,187575,666],["프랑스",1,188401,679],["캔버라",1,192055,657],["캐나다",1,192872,639],["오타와",1,193671,635],["베를린",1,195131,659],["빠르다",3,97924,553],["느리다",3,98637,592],["무겁다",3,102482,690],["가볍다",3,103332,711],["어둡다",3,104983,756],["뜨겁다",3,105899,615],["차갑다",3,106674,700],["두껍다",3,118035,689],["문장은",3,123103,670],["사과를",3,124600,610],["먹어요",3,125370,621],["물어요",3,127726,582],["우산을",3,129842,608],["친구와",3,131301,621],["엄마가",3,133645,665],["토끼가",3,136548,643],["당근을",3,137351,669],["로켓이",3,140891,723],["하늘로",3,141774,574],["생일에",3,143354,566],["밤에는",3,150355,628],["오징어",5,200,597],["고양이",5,2578,665],["물고기",5,3403,735],["호랑이",5,6240,523],["소방차",5,7572,744],["자동차",5,9954,734],["요거트",5,17104,690],["비행기",5,17954,636],["얼룩말",5,18750,666],["자전거",5,21070,717],["경찰차",5,22464,840],["코끼리",5,24179,637],["곰인형",5,24976,637],["구급차",5,26734,752],["햄버거",5,28403,669],["바나나",5,29862,642],["강아지",5,32098,655],["쌍기역",5,78393,605],["쌍디귿",5,80422,637],["쌍비읍",5,83296,626],["쌍시옷",5,84718,666],["쌍지읒",5,86861,654],["100",6,82714,297],["101",6,83171,517],["102",6,83848,491],["103",6,84499,633],["104",6,85292,603],["105",6,86055,496],["106",6,86711,537],["107",6,87408,636],["108",6,88204,611],["109",6,88975,562],["110",6,89697,490],["111",6,90347,648],["112",6,91155,656],["113",6,91971,767],["114",6,92898,740],["115",6,93798,640],["116",6,94598,605],["117",6,95363,823],["118",6,96346,688],["119",6,97194,696],["120",6,98050,596],["121",6,98806,758],["122",6,99724,743],["123",6,100627,904],["124",6,101691,830],["125",6,102681,734],["126",6,103575,721],["127",6,104456,915],["128",6,105531,810],["129",6,106501,806],["130",6,107467,708],["131",6,108335,773],["132",6,109268,816],["133",6,110244,982],["134",6,111386,927],["135",6,112473,798],["136",6,113431,804],["137",6,114395,993],["138",6,115548,883],["139",6,116591,903],["140",6,117654,638],["141",6,118452,767],["142",6,119379,814],["143",6,120353,950],["144",6,121463,892],["145",6,122515,814],["146",6,123489,799],["147",6,124448,950],["148",6,125558,878],["149",6,126596,844],["150",6,127600,562],["151",6,128322,726],["152",6,129208,732],["153",6,130100,911],["154",6,131171,801],["155",6,132132,745],["156",6,133037,735],["157",6,133932,915],["158",6,135007,797],["159",6,135964,804],["160",6,136928,642],["161",6,137730,849],["162",6,138739,800],["163",6,139699,965],["164",6,140824,910],["165",6,141894,852],["166",6,142906,805],["167",6,143871,987],["168",6,145018,848],["169",6,146026,886],["170",6,147072,754],["171",6,147986,828],["172",6,148974,837],["173",6,149971,1012],["174",6,151143,946],["175",6,152249,833],["176",6,153242,833],["177",6,154235,1011],["178",6,155406,887],["179",6,156453,941],["180",6,157554,698],["181",6,158412,824],["182",6,159396,863],["183",6,160419,961],["184",6,161540,936],["185",6,162636,858],["186",6,163654,809],["187",6,164623,1001],["188",6,165784,881],["189",6,166825,877],["190",6,167862,597],["191",6,168619,748],["192",6,169527,749],["193",6,170436,905],["194",6,171501,840],["195",6,172501,785],["196",6,173446,748],["197",6,174354,906],["198",6,175420,816],["199",6,176396,857],["200",6,177413,398],["더하기",6,190607,646],["sun",7,6419,484],["pig",7,8110,500],["dog",7,11782,468],["fox",7,17756,588],["car",7,18504,413],["cat",7,19077,375],["bus",7,23290,596],["red",7,28511,540],["owl",7,31044,559],["대문자",7,61355,690],["영어로",7,79146,601],["이에요",1,211701,590],["우와",0,34330,472],["딸기",0,48974,559],["풍선",0,51386,638],["나비",0,53127,534],["로켓",0,53821,514],["벚꽃",0,54495,548],["고래",0,55203,503],["도넛",0,55866,454],["수박",0,58100,472],["펭귄",0,58732,620],["사자",0,61174,589],["포도",0,61923,528],["문어",0,63542,511],["왕관",0,65032,649],["세모",1,1024,541],["네모",1,1725,520],["하트",1,3039,578],["타원",1,3777,573],["1월",1,103485,473],["2월",1,104118,566],["3월",1,104844,538],["4월",1,105542,589],["5월",1,106291,534],["6월",1,106985,580],["7월",1,107725,455],["8월",1,108340,461],["9월",1,108961,516],["이면",1,118191,562],["내일",1,126195,553],["모레",1,126908,498],["어제",1,127566,519],["나팔",1,132539,598],["사람",1,143924,599],["하늘",1,147778,468],["임금",1,149528,598],["아들",1,150286,530],["여자",1,151527,546],["수레",1,152866,486],["바람",1,156676,556],["구름",1,158007,534],["마음",1,165379,518],["수풀",1,168362,609],["한자",1,169131,624],["한국",1,182390,512],["서울",1,183062,598],["일본",1,183820,641],["도쿄",1,184621,558],["미국",1,185339,487],["중국",1,186889,526],["파리",1,189240,498],["영국",1,189898,522],["런던",1,190580,660],["호주",1,191400,495],["독일",1,194466,505],["로마",1,196779,527],["크다",3,96464,486],["작다",3,97110,654],["높다",3,99389,614],["낮다",3,100163,593],["길다",3,100916,623],["짧다",3,101699,623],["밝다",3,104203,620],["많다",3,107534,612],["적다",3,108306,593],["열다",3,109059,554],["닫다",3,109773,587],["웃다",3,110520,538],["울다",3,111218,557],["아래",3,113443,508],["새것",3,115238,444],["헌것",3,115842,488],["넓다",3,116490,608],["좁다",3,117258,617],["얇다",3,118884,628],["나는",3,123933,507],["공을",3,127047,519],["비가",3,128468,504],["와서",3,129132,550],["써요",3,130610,531],["타요",3,133019,466],["책을",3,134470,525],["읽어",3,135155,548],["줘요",3,135863,525],["봄에",3,138180,515],["꽃이",3,138855,607],["활짝",3,139622,485],["펴요",3,140267,464],["달과",3,151143,573],["별이",3,151876,538],["떠요",3,152574,432],["기린",5,957,530],["토끼",5,4821,551],["우유",5,5532,548],["우산",5,8476,566],["야구",5,9202,592],["버스",5,11429,596],["모자",5,12185,532],["연필",5,12877,629],["기타",5,14169,618],["나무",5,14947,536],["가방",5,15643,554],["사과",5,16357,587],["돼지",5,23464,555],["여우",5,27646,597],["라면",5,30664,627],["오이",5,31451,487],["음악",5,32913,441],["기역",5,77763,470],["니은",5,79158,515],["디귿",5,79833,429],["리을",5,81219,559],["미음",5,81938,586],["비읍",5,82684,452],["시옷",5,84082,476],["이응",5,85544,574],["지읒",5,86278,423],["치읓",5,87675,406],["키읔",5,88241,443],["티읕",5,88844,383],["피읖",5,89387,398],["히읗",5,89945,418],["자음",5,98529,515],["예요",5,102475,560],["모음",5,107007,571],["글자",5,109354,609],["10",6,5832,383],["11",6,6375,529],["12",6,7064,536],["13",6,7760,733],["14",6,8653,681],["15",6,9494,570],["16",6,10224,515],["17",6,10899,695],["18",6,11754,633],["19",6,12547,626],["20",6,13333,455],["21",6,13948,647],["22",6,14755,648],["23",6,15563,778],["24",6,16501,764],["25",6,17425,653],["26",6,18238,608],["27",6,19006,790],["28",6,19956,696],["29",6,20812,712],["30",6,21684,562],["31",6,22406,711],["32",6,23277,703],["33",6,24140,871],["34",6,25171,815],["35",6,26146,682],["36",6,26988,694],["37",6,27842,861],["38",6,28863,769],["39",6,29792,780],["40",6,30732,504],["41",6,31396,668],["42",6,32224,674],["43",6,33058,842],["44",6,34060,772],["45",6,34992,687],["46",6,35839,691],["47",6,36690,837],["48",6,37687,729],["49",6,38576,742],["50",6,39478,455],["51",6,40093,625],["52",6,40878,585],["53",6,41623,813],["54",6,42596,747],["55",6,43503,654],["56",6,44317,646],["57",6,45123,805],["58",6,46088,688],["59",6,46936,691],["60",6,47787,541],["61",6,48488,682],["62",6,49330,699],["63",6,50189,804],["64",6,51153,763],["65",6,52076,709],["66",6,52945,649],["67",6,53754,851],["68",6,54765,725],["69",6,55650,734],["70",6,56544,598],["71",6,57302,718],["72",6,58180,748],["73",6,59088,860],["74",6,60108,817],["75",6,61085,731],["76",6,61976,698],["77",6,62834,850],["78",6,63844,778],["79",6,64782,775],["80",6,65717,524],["81",6,66401,677],["82",6,67238,675],["83",6,68073,830],["84",6,69063,787],["85",6,70010,686],["86",6,70856,647],["87",6,71663,847],["88",6,72670,728],["89",6,73558,746],["90",6,74464,476],["91",6,75100,611],["92",6,75871,622],["93",6,76653,770],["94",6,77583,749],["95",6,78492,620],["96",6,79272,595],["97",6,80027,782],["98",6,80969,704],["99",6,81833,721],["숫자",6,187208,572],["빼기",6,191413,485],["먼저",6,194509,587],["빈칸",6,208467,672],["빨강",7,200,576],["파랑",7,936,454],["노랑",7,1550,573],["초록",7,2283,403],["분홍",7,2846,546],["보라",7,3552,521],["주황",7,4233,584],["갈색",7,4977,557],["학교",5,134508,505],["성",0,68572,478],["별",1,2405,474],["레",1,128245,387],["미",1,128792,414],["솔",1,129366,467],["시",1,129993,437],["종",1,136009,461],["일",1,136630,405],["삼",1,137195,497],["육",1,137852,280],["칠",1,138292,447],["팔",1,138899,389],["십",1,139448,383],["월",1,139991,436],["뫼",1,140587,362],["천",1,141109,486],["내",1,141755,382],["화",1,142297,355],["불",1,142812,488],["목",1,143460,304],["대",1,144683,358],["상",1,145201,458],["하",1,145819,385],["중",1,146364,481],["땅",1,148406,376],["왕",1,148942,426],["녀",1,150976,391],["문",1,152233,473],["마",1,153512,369],["조",1,154041,403],["새",1,154604,461],["설",1,155225,481],["운",1,157392,455],["석",1,158701,321],["돌",1,159182,465],["밭",1,159807,293],["력",1,160260,340],["힘",1,160760,438],["손",1,161358,501],["족",1,162019,310],["발",1,162489,490],["눈",1,163139,474],["입",1,163773,249],["귀",1,164182,417],["심",1,164759,460],["금",1,166057,435],["쇠",1,166652,449],["흙",1,167261,292],["림",1,167713,489],["은",1,179925,410],["앞",3,111935,277],["뒤",3,112372,404],["위",3,112936,347],["안",3,114111,505],["밖",3,114776,302],["책",5,4298,363],["공",5,6923,489],["차",5,10848,421],["집",5,13666,343],["해",5,20525,385],["빵",5,21947,357],["달",5,29232,470],["꽃",5,33514,295],["곰",5,33969,482],["카",5,35588,413],["타",5,36161,371],["행",5,36692,416],["지",5,37268,423],["얼",5,37851,433],["박",5,38444,302],["경",5,38906,468],["로",5,39534,386],["린",5,40080,512],["비",5,40752,397],["과",5,41309,388],["애",5,41857,380],["라",5,42397,395],["나",5,42952,369],["전",5,43481,539],["크",5,44180,386],["토",5,44726,345],["연",5,45231,454],["기",5,45845,388],["펭",5,46393,393],["어",5,46946,362],["이",5,47468,405],["파",5,48033,398],["선",5,48591,484],["말",5,49235,441],["햄",5,49836,418],["찰",5,50414,428],["리",5,51002,420],["유",5,51582,376],["포",5,52118,387],["거",5,52665,381],["헬",5,53206,430],["코",5,53796,390],["우",5,54346,390],["개",5,54896,374],["터",5,55430,392],["도",5,55982,360],["바",5,56502,384],["사",5,57046,421],["콥",5,57627,346],["람",5,58133,475],["귄",5,58768,527],["소",5,59455,460],["산",5,60075,513],["버",5,60748,418],["관",5,61326,487],["무",5,61973,368],["필",5,62501,403],["풍",5,63064,382],["방",5,63606,475],["북",5,64241,300],["룩",5,64701,335],["케",5,65196,393],["끼",5,65749,352],["아",5,66261,403],["보",5,66824,403],["자",5,67387,418],["동",5,67965,446],["강",5,68571,509],["형",5,69240,423],["인",5,69823,417],["오",5,70400,384],["징",5,70944,456],["팬",5,71560,446],["구",5,72166,387],["고",5,72713,373],["스",5,73246,470],["딸",5,73876,374],["켓",5,74410,337],["수",5,74907,483],["물",5,75550,466],["양",5,76176,429],["플",5,76765,357],["급",5,77282,321],["야",5,90523,386],["얘",5,91069,386],["에",5,91615,379],["여",5,92154,326],["예",5,92640,381],["요",5,93181,355],["으",5,93696,336],["의",5,94192,382],["0",6,200,417],["1",6,777,405],["2",6,1342,405],["3",6,1907,497],["4",6,2564,421],["5",6,3145,384],["6",6,3689,280],["7",6,4129,447],["8",6,4736,389],["9",6,5285,387],["A",7,44475,585],["a",7,44475,585],["B",7,45220,397],["b",7,45220,397],["C",7,45777,458],["c",7,45777,458],["D",7,46395,384],["d",7,46395,384],["E",7,46939,405],["e",7,46939,405],["F",7,47504,594],["f",7,47504,594],["G",7,48258,423],["g",7,48258,423],["H",7,48841,658],["h",7,48841,658],["I",7,49659,540],["i",7,49659,540],["J",7,50359,549],["j",7,50359,549],["K",7,51068,566],["k",7,51068,566],["L",7,51794,427],["l",7,51794,427],["M",7,52381,429],["m",7,52381,429],["N",7,52970,443],["n",7,52970,443],["O",7,53573,384],["o",7,53573,384],["P",7,54117,402],["p",7,54117,402],["Q",7,54679,434],["q",7,54679,434],["R",7,55273,443],["r",7,55273,443],["S",7,55876,624],["s",7,55876,624],["T",7,56660,369],["t",7,56660,369],["U",7,57189,376],["u",7,57189,376],["V",7,57725,516],["v",7,57725,516],["W",7,58401,594],["w",7,58401,594],["X",7,59155,620],["x",7,59155,620],["Y",7,59935,515],["y",7,59935,515],["Z",7,60610,585],["z",7,60610,585],["는",7,72867,433],["교",5,133395,375],["다",5,133930,396]];
 var speechToken=0, speechTimer=null, speechKeepAlive=null;
+var voiceSources=[], voicePlaying=false, voicePackCache={}, voiceGain=null;
+function stopVoiceClips(){
+  voiceSources.forEach(function(src){ try{ src.stop(); }catch(e){} });
+  voiceSources=[]; voicePlaying=false;
+}
 function stopSpeech(){
   speechToken++;
+  stopVoiceClips();
   if(speechTimer){ clearTimeout(speechTimer); speechTimer=null; }
   if(speechKeepAlive){ clearInterval(speechKeepAlive); speechKeepAlive=null; }
   if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
@@ -1154,14 +1538,6 @@ function pickVoice(lang){
     if(sc>bestScore){ bestScore=sc; best=v; }
   });
   return bestScore>=0?best:null;
-}
-function koreanVoiceInfo(){
-  if(!("speechSynthesis" in window)) return {state:"none",name:""};
-  var vs=[];
-  try{ vs=speechSynthesis.getVoices()||[]; }catch(e){}
-  if(!vs.length) return {state:"loading",name:""};
-  var v=pickVoice("ko");
-  return v?{state:"ok",name:v.name}:{state:"missing",name:""};
 }
 var JAMO_NAMES={"ㄱ":"기역","ㄲ":"쌍기역","ㄴ":"니은","ㄷ":"디귿","ㄸ":"쌍디귿","ㄹ":"리을",
   "ㅁ":"미음","ㅂ":"비읍","ㅃ":"쌍비읍","ㅅ":"시옷","ㅆ":"쌍시옷","ㅇ":"이응","ㅈ":"지읒",
@@ -1217,11 +1593,146 @@ function speechUtterances(parts){
   });
   return out;
 }
+/* 문장을 미리 만든 음성 조각으로 나눠요. 조각이 가장 적게 나오도록 골라요. */
+function normalizeVoiceText(text, lang){
+  var s=cleanSpeechText(text, lang||"ko");
+  s=s.replace(/[-_]/g," ").replace(/[,.!?。:;]/g," ");
+  return s.replace(/\s+/g," ").trim();
+}
+function fixNumberParticles(s){
+  function vowelEnd(n){ return "2459".indexOf(String(n).slice(-1))>=0; }
+  s=s.replace(/(\d+) (더하기|빼기) (\d+)(?: (더하기|빼기) (\d+))?는 얼마일까요/g,
+    function(m,a,op,b,op2,c){
+      var last=c||b;
+      return a+" "+op+" "+b+(op2?" "+op2+" "+c:"")+(vowelEnd(last)?"는":"은")+" 얼마일까요";
+    });
+  s=s.replace(/숫자 (\d+)을 (찾아요|손가락으로|한자로)/g,function(m,n,tail){
+    return "숫자 "+n+(vowelEnd(n)?"를 ":"을 ")+tail;
+  });
+  s=s.replace(/(\d+)을 (뜻하는|따라 써)/g,function(m,n,tail){
+    return n+(vowelEnd(n)?"를 ":"을 ")+tail;
+  });
+  return s;
+}
+function segmentVoice(text, lang){
+  var s=fixNumberParticles(normalizeVoiceText(text, lang));
+  if(!s) return [];
+  var memo={};
+  function solve(i){
+    while(i<s.length && s[i]===" ") i++;
+    if(i>=s.length) return [];
+    if(memo.hasOwnProperty(i)) return memo[i];
+    var best=null;
+    for(var k=0;k<VOICE_CLIPS.length;k++){
+      var clip=VOICE_CLIPS[k];
+      if(s.indexOf(clip[0],i)===i){
+        var rest=solve(i+clip[0].length);
+        if(rest && (!best || rest.length+1<best.length)){
+          best=[clip].concat(rest);
+          if(best.length===1) break;
+        }
+      }
+    }
+    memo[i]=best;
+    return best;
+  }
+  return solve(0);
+}
+function loadVoicePack(name){
+  if(voicePackCache[name]) return voicePackCache[name];
+  if(!ensureAudio()) return Promise.reject(new Error("no audio"));
+  var promise=fetch("assets/audio/voice/"+name+".mp3").then(function(r){
+    if(!r.ok) throw new Error(r.status);
+    return r.arrayBuffer();
+  }).then(function(buf){
+    return new Promise(function(resolve,reject){
+      audioCtx.decodeAudioData(buf,resolve,reject);
+    });
+  });
+  /* 실패하면 다음에 다시 시도할 수 있게 캐시를 비워요 */
+  promise.catch(function(){ delete voicePackCache[name]; });
+  voicePackCache[name]=promise;
+  return promise;
+}
+function voicePreload(packs){
+  if(!store.voice) return;
+  (packs||[]).forEach(function(name){
+    try{ loadVoicePack(name).catch(function(){}); }catch(e){}
+  });
+}
+var SUBJECT_VOICE_PACKS={
+  hangul:["hangul","guide","greet"], math:["math","guide","greet"],
+  think:["guide","greet"], english:["english","guide","greet"],
+  art:["guide","etc","greet"], story:["story","qa","guide","greet"],
+  science:["qa","guide","greet"], life:["qa","etc","guide","greet"],
+  music:["qa","etc","guide","greet"], coding:["qa","etc","guide","greet"],
+  hanja:["etc","guide","greet"], world:["qa","etc","guide","greet"]
+};
+function playVoiceClips(clips, token, parts){
+  var packNames=[];
+  clips.forEach(function(c){
+    var name=VOICE_PACKS[c[1]];
+    if(packNames.indexOf(name)<0) packNames.push(name);
+  });
+  Promise.all(packNames.map(loadVoicePack)).then(function(buffers){
+    if(token!==speechToken || !store.voice) return;
+    if(!ensureAudio()){ speakDeviceParts(parts,token); return; }
+    function start(){
+      if(token!==speechToken || !store.voice) return;
+      if(audioCtx.state!=="running"){ speakDeviceParts(parts,token); return; }
+      if(!voiceGain){
+        voiceGain=audioCtx.createGain(); voiceGain.gain.value=1.3;
+        var comp=audioCtx.createDynamicsCompressor();
+        comp.threshold.value=-16; comp.knee.value=20; comp.ratio.value=4;
+        voiceGain.connect(comp); comp.connect(audioCtx.destination);
+      }
+      var when=audioCtx.currentTime+0.03, totalMs=0;
+      voicePlaying=true;
+      clips.forEach(function(c,i){
+        var src=audioCtx.createBufferSource();
+        src.buffer=buffers[packNames.indexOf(VOICE_PACKS[c[1]])];
+        src.connect(voiceGain);
+        var offset=Math.max(0,c[2]/1000-0.02), dur=c[3]/1000+0.04;
+        src.start(when,offset,dur);
+        voiceSources.push(src);
+        totalMs+=c[3]+40;
+        when+=c[3]/1000+0.04;
+        if(i===clips.length-1){
+          src.onended=function(){
+            if(token===speechToken){ voicePlaying=false; voiceSources=[]; }
+          };
+        }
+      });
+      bgmDuck(totalMs+400,0.3);
+    }
+    if(audioCtx.state==="suspended"){
+      var pr=audioCtx.resume();
+      if(pr&&pr.then) pr.then(start).catch(function(){ speakDeviceParts(parts,token); });
+      else start();
+    }else start();
+  }).catch(function(){
+    if(token===speechToken && store.voice) speakDeviceParts(parts,token);
+  });
+}
 function speakParts(parts){
+  if(!store.voice) return;
+  stopSpeech();
+  var token=speechToken;
+  var clips=[];
+  for(var i=0;i<parts.length;i++){
+    var seg=segmentVoice(parts[i].t, parts[i].lang);
+    if(!seg){ speakDeviceParts(parts,token); return; }
+    clips=clips.concat(seg);
+  }
+  if(!clips.length) return;
+  playVoiceClips(clips,token,parts);
+}
+/* 미리 만든 음성이 없는 문구(아이 이름 등)만 기기 음성으로 읽어요 */
+function speakDeviceParts(parts, token){
   if(!store.voice || !("speechSynthesis" in window)) return;
+  if(token==null){ stopSpeech(); token=speechToken; }
   var list=speechUtterances(parts);
   if(!list.length) return;
-  var token=++speechToken;
   if(speechTimer){ clearTimeout(speechTimer); speechTimer=null; }
   var wasBusy=false;
   try{ wasBusy=speechSynthesis.speaking||speechSynthesis.pending; }catch(e){}
@@ -1229,8 +1740,6 @@ function speakParts(parts){
   var tries=0;
   function queue(){
     if(token!==speechToken || !store.voice) return;
-    /* 목소리 목록이 아직 안 왔으면 잠깐 기다렸다가 한국어 목소리로 읽어요.
-       기다리지 않으면 영어 목소리가 한국말을 읽어 버릴 수 있어요. */
     var vs=[];
     try{ vs=speechSynthesis.getVoices()||[]; }catch(e){}
     if(!vs.length && tries<8){
@@ -1242,11 +1751,9 @@ function speakParts(parts){
     try{
       list.forEach(function(item, idx){
         var u=new SpeechSynthesisUtterance(item.t);
-        var vs2=voiceStyle();
         u.lang=item.lang==="en"?"en-US":"ko-KR";
-        u.rate=item.lang==="en"?vs2.enRate:vs2.koRate;
-        var pitch=item.lang==="en"?vs2.enPitch:vs2.koPitch;
-        /* 아기에게 읽어 주듯 노래 억양으로: 문장마다 살짝 오르내려요 */
+        u.rate=item.lang==="en"?0.95:1.08;
+        var pitch=item.lang==="en"?1.35:1.4;
         pitch += (idx%2===0?0.04:-0.02);
         if(/[!！]$/.test(item.t)) pitch+=0.09;
         else if(/[?？]$/.test(item.t)) pitch+=0.06;
@@ -1256,7 +1763,6 @@ function speakParts(parts){
         if(v) u.voice=v;
         speechSynthesis.speak(u);
       });
-      /* 크롬에서 긴 음성이 중간에 멈추는 경우를 막아요 */
       if(speechKeepAlive) clearInterval(speechKeepAlive);
       speechKeepAlive=setInterval(function(){
         if(token!==speechToken){ clearInterval(speechKeepAlive); speechKeepAlive=null; return; }
@@ -1267,7 +1773,6 @@ function speakParts(parts){
       },4000);
     }catch(e){}
   }
-  /* cancel 직후 바로 말하면 일부 기기에서 음성이 사라져서 잠깐 쉬어요 */
   if(wasBusy) speechTimer=setTimeout(queue,70);
   else queue();
 }
@@ -1313,25 +1818,38 @@ function charSVG(id, happy){
   if(id==="penguin"){
     extra='<ellipse cx="60" cy="72" rx="30" ry="30" fill="#ffffff"/>';
   }
-  var eyes = happy
+  /* 판다는 검은 눈 무늬 위에 눈이 묻히지 않게 흰 테두리를 깔아요 */
+  var eyeBack = id==="panda"
+    ? (happy
+      ? '<path d="M36 64 Q44 55 52 64" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>'+
+        '<path d="M68 64 Q76 55 84 64" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>'
+      : '<circle cx="44" cy="62" r="8" fill="#fff"/><circle cx="76" cy="62" r="8" fill="#fff"/>')
+    : "";
+  var eyes = eyeBack + (happy
     ? '<path d="M36 64 Q44 55 52 64" stroke="#4a3550" stroke-width="4.5" fill="none" stroke-linecap="round"/>'+
       '<path d="M68 64 Q76 55 84 64" stroke="#4a3550" stroke-width="4.5" fill="none" stroke-linecap="round"/>'
     : '<circle cx="44" cy="62" r="5.5" fill="#4a3550"/><circle cx="76" cy="62" r="5.5" fill="#4a3550"/>'+
-      '<circle cx="46" cy="60" r="1.8" fill="#fff"/><circle cx="78" cy="60" r="1.8" fill="#fff"/>';
+      '<circle cx="46" cy="60" r="1.8" fill="#fff"/><circle cx="78" cy="60" r="1.8" fill="#fff"/>');
   var mouth = id==="penguin"
     ? '<polygon points="52,72 68,72 60,82" fill="#ffb26b"/>'
     : (happy
       ? '<path d="M50 76 Q60 88 70 76 Q60 82 50 76" fill="#c2546e"/>'
       : '<path d="M52 77 Q60 84 68 77" stroke="#4a3550" stroke-width="3.5" fill="none" stroke-linecap="round"/>');
+  /* 판다는 흰 몸이 흰 배경에 묻히지 않게 연한 테두리를 둘러요 */
+  var outline = id==="panda" ? ' stroke="#ecd9e4" stroke-width="2.5"' : "";
+  var cheeks = id==="fox"
+    ? '<polygon points="22,74 42,68 36,94" fill="#fff4e6"/><polygon points="98,74 78,68 84,94" fill="#fff4e6"/>'
+    : "";
   return '<svg viewBox="0 0 120 120" role="img" aria-label="'+c.name+' '+c.kind+'">'+
     ears+
-    '<ellipse cx="60" cy="104" rx="34" ry="15" fill="'+c.body+'"/>'+
-    '<circle cx="60" cy="66" r="40" fill="'+c.body+'"/>'+
+    '<ellipse cx="60" cy="104" rx="34" ry="15" fill="'+c.body+'"'+outline+'/>'+
+    '<circle cx="60" cy="66" r="40" fill="'+c.body+'"'+outline+'/>'+
+    cheeks+
     (id!=="penguin" ? '<ellipse cx="60" cy="84" rx="22" ry="17" fill="'+c.belly+'"/>' : extra)+
     (id==="panda" ? extra : "")+
     '<circle cx="33" cy="76" r="7" fill="#ffb3c6" opacity=".85"/><circle cx="87" cy="76" r="7" fill="#ffb3c6" opacity=".85"/>'+
     eyes+mouth+
-    '<circle cx="60" cy="71" r="3" fill="#e88aa5"/>'+
+    (id!=="penguin" ? '<circle cx="60" cy="71" r="3" fill="#e88aa5"/>' : "")+
     '<path d="M60 97 l-11 -6 v12 z M60 97 l11 -6 v12 z" fill="'+c.acc+'"/><circle cx="60" cy="97" r="4" fill="'+c.acc+'"/>'+
     '</svg>';
 }
@@ -1419,7 +1937,7 @@ var STICKERS=[
   {id:"s19",e:"🦁",n:"사자"},{id:"s20",e:"🍇",n:"포도"},{id:"s21",e:"🎠",n:"회전목마"},
   {id:"s22",e:"🐙",n:"문어"},{id:"s23",e:"🍰",n:"케이크"},{id:"s24",e:"👑",n:"왕관"}
 ];
-var PRAISES=["짠! 정답이에요!","우와아! 정말 멋져요!","반짝반짝, 최고예요!","대단해요, 대단해요!","참 잘했어요! 짝짝짝!","우와! 빛나는 별이에요!"];
+var PRAISES=["짠! 정답이에요!","우와아! 정말 멋져요!","반짝반짝, 최고예요!","대단해요, 대단해요!","참 잘했어요! 짝짝짝!","우와! 빛나는 별이에요!","우와! 정말 잘했어!"];
 var GENTLES=["괜찮아, 괜찮아. 천천히 다시 해 보자.","조금만 더 생각해 볼까?","힌트를 보고 다시 해 보자.","잘하고 있어요. 한 번 더, 파이팅!"];
 
 var SUBJECTS={
@@ -1639,7 +2157,8 @@ var fitScale = 1;
     if(e.touches && e.touches.length > 1) e.preventDefault();
   }, opts);
   function inParentScroll(e){
-    return e.target && e.target.closest && e.target.closest(".stat-grid");
+    return e.target && e.target.closest &&
+      e.target.closest(".stat-grid,.song-row,.trace-scroll,.trace-cats");
   }
   document.addEventListener("touchmove", function(e){
     if(!inParentScroll(e)) e.preventDefault();
@@ -1698,31 +2217,73 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", fitSc
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitScreen);
 
 
-function topBarHTML(backFn, title){
+function topBarHTML(backFn, title, recordTop){
   window.scrollTo(0,0);
   var p=me();
-  return '<div class="topbar">'+
+  return '<div class="topbar'+(recordTop?" has-record":"")+'">'+
+    (recordTop
+      ? '<button class="chip record-chip" id="topExportBtn">💾 기록 저장</button>'+
+        '<button class="chip record-chip" id="topImportBtn">📤 기록 불러오기</button>'+
+        '<input type="file" id="topImportFile" accept=".json,application/json" style="display:none">'
+      : "")+
     (backFn?'<button class="icon-btn" id="backBtn" aria-label="뒤로 가기">🏠</button>':"")+
     (title?'<h1 class="screen-title" style="margin:0">'+title+'</h1>':"")+
     '<div class="spacer"></div>'+
     (p?'<button class="chip" id="profileChip">'+avatarHTML(p.char,40,false)+" "+esc(p.name)+'</button>'+
        '<span class="chip star-chip">⭐ '+p.stars+'</span>':"")+
     '<button class="icon-btn" id="voiceBtn" aria-label="음성 켜기 끄기">'+(store.voice?"🔊":"🔇")+'</button>'+
-    '<button class="icon-btn" id="soundBtn" aria-label="효과음 켜기 끄기">'+(store.sound?"🎵":"🔕")+'</button>'+
+    '<button class="icon-btn '+(store.bgm!==false?"bgm-on":"bgm-off")+'" id="bgmBtn" aria-label="배경음 켜기 끄기" aria-pressed="'+(store.bgm!==false)+'">🎵</button>'+
   '</div>';
 }
-function bindTopBar(backFn){
-  var b=$("#backBtn"); if(b&&backFn) b.onclick=function(){ sndTap(); backFn(); };
+function bindTopBar(backFn, afterImport){
+  var tex=$("#topExportBtn");
+  if(tex) tex.onclick=function(){ sndTap(); exportRecords(); };
+  var tim=$("#topImportBtn"), tif=$("#topImportFile");
+  if(tim&&tif){
+    tim.onclick=function(){ sndTap(); tif.value=""; tif.click(); };
+    tif.onchange=function(){
+      var file=tif.files&&tif.files[0]; if(!file) return;
+      var reader=new FileReader();
+      reader.onload=function(){
+        var parsed=null;
+        try{ parsed=parseImportedRecords(String(reader.result||"")); }catch(e){}
+        if(!parsed){ toast("기록 파일을 읽지 못했어요. 동물마을 기록 파일인지 확인해 주세요 🙏"); sndSoft(); return; }
+        var names=parsed.profiles.map(function(pr){ return pr.name; }).join(", ");
+        var modal=document.createElement("div");
+        modal.className="record-modal";
+        modal.innerHTML='<div class="card pop-in"><div style="font-size:52px">📤</div>'+
+          '<h2 class="jua" style="font-size:28px;margin:6px 0">기록 불러오기</h2>'+
+          '<p class="muted">파일 속 프로필 '+parsed.profiles.length+'개('+esc(names)+
+          ')로 지금 기록을 바꿀까요?<br>지금 이 기기의 기록은 사라져요.</p>'+
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">'+
+          '<button class="btn peach small" id="topImportYesBtn">네, 바꿀래요</button>'+
+          '<button class="btn ghost small" id="topImportNoBtn">취소</button></div></div>';
+        document.body.appendChild(modal);
+        modal.querySelector("#topImportNoBtn").onclick=function(){ modal.remove(); sndTap(); };
+        modal.querySelector("#topImportYesBtn").onclick=function(){
+          store=parsed; saveStore(); modal.remove(); sndFanfare();
+          toast("기록을 불러왔어요 🎉");
+          if(afterImport) afterImport();
+        };
+      };
+      reader.onerror=function(){ toast("기록 파일을 읽지 못했어요 🙏"); };
+      reader.readAsText(file);
+    };
+  }
+  var b=$("#backBtn"); if(b&&backFn) b.onclick=function(){ sndBack(); backFn(); };
   var pc=$("#profileChip"); if(pc) pc.onclick=function(){ sndTap(); showProfiles(); };
   var vb=$("#voiceBtn"); if(vb) vb.onclick=function(){
     store.voice=!store.voice; saveStore(); vb.textContent=store.voice?"🔊":"🔇";
     if(!store.voice) stopSpeech();
     toast(store.voice?"음성 안내를 켰어요 🔊":"음성 안내를 껐어요 🔇");
-    if(store.voice) speak(voiceStyle().sample);
+    if(store.voice) speak(VOICE_SAMPLE);
   };
-  var sb=$("#soundBtn"); if(sb) sb.onclick=function(){
-    store.sound=!store.sound; saveStore(); sb.textContent=store.sound?"🎵":"🔕"; sndTap();
-    toast(store.sound?"효과음을 켰어요 🎵":"효과음을 껐어요 🔕");
+  var bb=$("#bgmBtn"); if(bb) bb.onclick=function(){
+    store.bgm=!(store.bgm!==false); saveStore();
+    bb.className="icon-btn "+(store.bgm?"bgm-on":"bgm-off");
+    bb.setAttribute("aria-pressed",store.bgm);
+    bgmSync(true); sndToggle();
+    toast(store.bgm?"배경음을 켰어요 🎵":"배경음을 껐어요 🔕");
   };
 }
 
@@ -1740,8 +2301,10 @@ function showProfiles(){
     '<p class="screen-sub">누가 놀러 왔나요? 내 캐릭터를 눌러 주세요.</p></div>'+
     (store.profiles.length?'<div class="profile-grid">'+cards+'</div>':"")+
     '<div class="center mt"><button class="btn mint" id="addProfile">➕ 새 친구 만들기</button></div>'+
-    (store.profiles.length?'<div class="center mt"><button class="btn ghost small" id="parentBtn">👨‍👩‍👧 부모님 화면</button></div>':"");
+    (store.profiles.length?'<div class="center mt"><button class="btn ghost small" id="parentBtn">👨‍👩‍👧 부모님 화면</button></div>':"")+
+    recordBarHTML("prof");
   bindTopBar(null);
+  bindRecordBar("prof", showProfiles);
   $all("[data-profile]").forEach(function(el){
     el.onclick=function(){
       store.activeId=el.getAttribute("data-profile"); saveStore(); sndCorrect();
@@ -1768,8 +2331,10 @@ function showCreateProfile(){
       }).join("")+
     '</div><p class="jua" id="charName" style="font-size:22px;margin:0 0 16px"></p>'+
     '<button class="btn" id="createBtn" style="font-size:27px;min-height:72px;padding:14px 44px">시작하기 ▶</button>'+
-    '</div>';
+    '</div>'+
+    recordBarHTML("create");
   bindTopBar(store.profiles.length?showProfiles:null);
+  bindRecordBar("create", showProfiles);
   function syncName(){ var c=charById(sel); $("#charName").textContent=c.name+" "+c.kind+"와 함께 놀아요!"; }
   syncName();
   $all("[data-char]").forEach(function(el){
@@ -1814,7 +2379,7 @@ function showHome(){
       '<span class="m-prog">'+m.cur+" / "+m.goal+'</span></span>';
   }).join("");
   var claimable=decorClaimable(p).length;
-  app.innerHTML=topBarHTML(null)+
+  app.innerHTML=topBarHTML(null,null,true)+
   '<section class="village">'+
     '<div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>'+decorHTML(p,0.9)+
     '<div class="hill h1"></div><div class="hill h2"></div>'+
@@ -1849,7 +2414,7 @@ function showHome(){
   (p.wrong.length?'<div style="margin-top:10px"><button class="retry-bar" id="retryBtn">🌱 다시 해 보기'+
     '<span class="muted">어려웠던 문제 '+p.wrong.length+'개를 천천히 다시 만나요</span>'+
     '<span style="margin-left:auto">▶</span></button></div>':"");
-  bindTopBar(null);
+  bindTopBar(null, showHome);
   $all("[data-subject]").forEach(function(el){
     el.onclick=function(){ sndTap(); showSubject(el.getAttribute("data-subject")); };
   });
@@ -1954,6 +2519,25 @@ function numOpts(ans, level, min, max){
 }
 function pairCount(lv){ return [4,4,5,5,6,6,7,7,8,8][clampLevel(lv)-1]; }
 function byLevel(lv, table){ return table[clampLevel(lv)-1]; }
+/* 받침에 맞는 조사를 골라요. 숫자·자음은 읽는 소리 기준으로 봐요. */
+function batchimOf(word){
+  var s=String(word==null?"":word), ch=s.charAt(s.length-1);
+  if(/[0-9]/.test(ch)) return "2459".indexOf(ch)<0; /* 이·사·오·구만 받침이 없어요 */
+  if(JAMO_NAMES[ch]){ var nm=JAMO_NAMES[ch]; return (nm.charCodeAt(nm.length-1)-0xAC00)%28!==0; }
+  var code=ch.charCodeAt(0);
+  if(code>=0xAC00 && code<=0xD7A3) return (code-0xAC00)%28!==0;
+  return false;
+}
+function josa(word, withB, withoutB){ return word+(batchimOf(word)?withB:withoutB); }
+function objP(word){ return josa(word,"을","를"); }        /* 사과를, 곰을 */
+function topicP(word){ return josa(word,"은","는"); }      /* 내일은, 모레는 */
+function withP(word){ return josa(word,"과","와"); }       /* 앞과, 크다와 */
+function dirParticle(word){ /* 으로/로: 받침이 없거나 ㄹ 받침이면 '로' */
+  var s=String(word==null?"":word), ch=s.charAt(s.length-1), code=ch.charCodeAt(0);
+  var isRieul=code>=0xAC00 && code<=0xD7A3 && (code-0xAC00)%28===8;
+  return (batchimOf(word)&&!isRieul)?"으로":"로";
+}
+function dirP(word){ return word+dirParticle(word); }
 function Q(subject, act, kind, title, extra){
   return Object.assign({subject:subject, act:act, kind:kind, title:title,
     sub:"", speak:title, lang:"ko", hint:"천천히 다시 살펴봐요 👀", label:title}, extra||{});
@@ -2191,24 +2775,32 @@ hangul:{
     if(Math.random()<0.5){
       return Q("hangul","consonant","choice","‘"+c.w+"’의 첫소리 글자를 찾아요",{
         display:'<div class="big-display">'+c.e+'</div><div class="jua" style="font-size:44px;text-align:center">'+c.w+'</div>',
-        speak:c.w+". "+c.w+"의 첫소리 글자를 찾아요.",
-        hint:"‘"+c.w+"’를 천천히 말해 봐요. 첫소리는 "+c.c+"예요.",
+        speak:c.w+"의 첫소리 글자를 찾아요.",
+        hint:"‘"+c.w+"’"+(batchimOf(c.w)?"을":"를")+" 천천히 말해 봐요. 첫소리는 "+c.c+"예요.",
         label:"자음 "+c.c+" ("+c.w+")",
         options:makeOpts({label:c.c,sub:lv<=3?c.name:""},others.map(function(o){return{label:o.c,sub:lv<=3?o.name:""};}),lv)});
     }
-    return Q("hangul","consonant","choice","‘"+c.c+"’("+c.name+")로 시작하는 그림은?",{
+    return Q("hangul","consonant","choice","‘"+c.c+"’("+c.name+")"+dirParticle(c.name)+" 시작하는 그림은?",{
       display:'<div class="big-letter" style="color:#ef6f92">'+c.c+'</div>',
-      speak:"자음 "+c.name+". "+c.name+"으로 시작하는 그림을 찾아요.",
+      speak:"자음 "+c.name+" 소리로 시작하는 그림을 찾아요.",
       hint:c.c+" 소리로 시작하는 말은 ‘"+c.w+"’예요.",
       label:"자음 "+c.c+"로 시작하는 단어",
       options:makeOpts({label:c.e,sub:c.w},others.map(function(o){return{label:o.e,sub:o.w};}),lv)});
   },
   vowel:function(lv){
-    var v=pick(VOWELS), others=sample(VOWELS.filter(function(x){return x!==v;}),9);
+    var v=pick(VOWELS);
+    /* 단어에 들어 있는 다른 모음이 보기에 나오면 정답이 둘이 돼요 (야구의 ㅜ 등) */
+    var jungOf={"ㅏ":0,"ㅑ":2,"ㅓ":4,"ㅕ":6,"ㅗ":8,"ㅛ":12,"ㅜ":13,"ㅠ":17,"ㅡ":18,"ㅣ":20};
+    var inWord={};
+    v.w.split("").forEach(function(sy){
+      var code=sy.charCodeAt(0);
+      if(code>=0xAC00&&code<=0xD7A3) inWord[Math.floor(((code-0xAC00)%588)/28)]=true;
+    });
+    var others=sample(VOWELS.filter(function(x){ return x!==v && !inWord[jungOf[x.c]]; }),9);
     if(Math.random()<0.5){
       return Q("hangul","vowel","choice","‘"+v.w+"’에 들어 있는 모음을 찾아요",{
         display:'<div class="big-display">'+v.e+'</div><div class="jua" style="font-size:44px;text-align:center">'+v.w+'</div>',
-        speak:v.w+". "+v.w+"에 들어 있는 모음 "+v.name+"를 찾아요.",
+        speak:v.w+"에 들어 있는 모음을 찾아요.",
         hint:"‘"+v.name+"’ 소리가 나는 글자는 "+v.c+"예요.",
         label:"모음 "+v.c+" ("+v.w+")",
         options:makeOpts({label:v.c,sub:lv<=3?v.name:""},others.map(function(o){return{label:o.c,sub:lv<=3?o.name:""};}),lv)});
@@ -2233,8 +2825,8 @@ hangul:{
     }else{
       ch=pick(WORDS.filter(function(w){return w.w.length>=3;})).w; inkNeed=980;
     }
-    return Q("hangul","trace","trace","글자 ‘"+ch+"’를 따라 써 봐요",{
-      guide:ch, inkNeed:inkNeed, speak:"글자 "+ch+"를 손가락으로 따라 써 봐요.",
+    return Q("hangul","trace","trace","글자 ‘"+ch+"’"+(batchimOf(ch)?"을":"를")+" 따라 써 봐요",{
+      guide:ch, inkNeed:inkNeed, speak:"글자 "+objP(ch)+" 손가락으로 따라 써 봐요.",
       hint:"연한 글자 위에 손가락으로 천천히 그려 봐요.",
       label:"글자 "+ch+" 따라 쓰기"});
   },
@@ -2272,7 +2864,7 @@ hangul:{
         label:"빠진 글자: "+w.w,
         items:shuffle(items),
         zones:blankIdx.map(function(bi,i){
-          return {id:"z"+i,accept:"a"+i,label:(bi+1)+"번째 빈칸",emoji:"🧩"};
+          return {id:"z"+i,accept:"a"+i,acceptLabel:answers[i],label:(bi+1)+"번째 빈칸",emoji:"🧩"};
         })});
     }
     var ans=answers[0];
@@ -2292,7 +2884,7 @@ hangul:{
       var wds=shuffle(near.concat(rest)).slice(0,9);
       return Q("hangul","same","choice","똑같은 단어를 찾아요",{
         display:'<div class="jua" style="font-size:clamp(52px,9vw,80px);text-align:center;color:#ef6f92">'+tw.w+'</div>',
-        speak:"똑같은 단어 "+tw.w+"를 찾아요.",
+        speak:"똑같은 단어 "+objP(tw.w)+" 찾아요.",
         hint:"단어를 한 글자씩 비교해 봐요.",
         label:"같은 단어 "+tw.w,
         options:makeOpts({label:tw.w},wds.map(function(w){return{label:w.w};}),lv)});
@@ -2303,7 +2895,7 @@ hangul:{
     var ch=pick(pool), ds=sample(pool.filter(function(x){return x!==ch;}),9);
     return Q("hangul","same","choice","똑같은 글자를 찾아요",{
       display:'<div class="big-letter" style="color:#ef6f92">'+ch+'</div>',
-      speak:"똑같은 글자 "+ch+"를 찾아요.",
+      speak:"똑같은 글자 "+objP(ch)+" 찾아요.",
       hint:"글자 모양을 하나씩 비교해 봐요.",
       label:"같은 글자 "+ch,
       options:makeOpts({label:ch},ds.map(function(sy){return{label:sy};}),lv)});
@@ -2315,13 +2907,13 @@ hangul:{
       return Q("hangul","wordpick","choice","이 그림의 이름은 무엇일까요?",{
         display:'<div class="big-display">'+w.e+'</div>',
         speak:"이 그림의 이름을 찾아요.",
-        hint:"그림을 보고 이름을 소리 내어 말해 봐요. ‘"+w.w[0]+"’로 시작해요.",
+        hint:"그림을 보고 이름을 소리 내어 말해 봐요. ‘"+w.w[0]+"’ 소리로 시작해요.",
         label:"단어 고르기: "+w.w,
         options:makeOpts({label:w.w},others.map(function(o){return{label:o.w};}),lv)});
     }
     return Q("hangul","wordpick","choice","‘"+w.w+"’ 그림을 찾아요",{
       display:'<div class="jua" style="font-size:clamp(56px,10vw,84px);text-align:center">'+w.w+'</div>',
-      speak:w.w+". "+w.w+" 그림을 찾아요.",
+      speak:w.w+" 그림을 찾아요.",
       hint:"‘"+w.w+"’를 천천히 읽어 봐요.",
       label:"그림 고르기: "+w.w,
       options:makeOpts({label:w.e,sub:lv<=4?w.w:""},others.map(function(o){return{label:o.e,sub:lv<=4?o.w:""};}),lv)});
@@ -2374,19 +2966,19 @@ math:{
         options:numOpts(prev?n-1:n+1,lv,0,max+1)});
     }
     var starN=Math.min(n,30);
-    return Q("math","number","choice","숫자 "+n+"을 찾아요",{
+    return Q("math","number","choice","숫자 "+objP(n)+" 찾아요",{
       display:'<div class="count-grid" style="font-size:'+(n>18?"clamp(30px,5vw,44px)":"clamp(40px,7vw,62px)")+'">'+
         Array(starN).fill("⭐").join("")+(n>30?'<span style="font-size:30px" class="jua">…</span>':"")+'</div>',
       sub:"별이 "+n+"개 있어요",
-      speak:"숫자 "+n+"을 찾아요.",
+      speak:"숫자 "+objP(n)+" 찾아요.",
       hint:"숫자 모양을 잘 살펴봐요.",
       label:"숫자 "+n+" 찾기",
       options:numOpts(n,lv,1,max)});
   },
   trace:function(lv){
     var n=1+rand(byLevel(lv,[10,20,30,50,50,80,100,100,150,200]));
-    return Q("math","trace","trace","숫자 "+n+"을 따라 써 봐요",{
-      guide:String(n), inkNeed:n>=100?900:n>=10?640:400, speak:"숫자 "+n+"을 손가락으로 따라 써 봐요.",
+    return Q("math","trace","trace","숫자 "+objP(n)+" 따라 써 봐요",{
+      guide:String(n), inkNeed:n>=100?900:n>=10?640:400, speak:"숫자 "+objP(n)+" 손가락으로 따라 써 봐요.",
       hint:"연한 숫자 위에 손가락으로 천천히 그려 봐요.",
       label:"숫자 "+n+" 따라 쓰기"});
   },
@@ -2428,7 +3020,7 @@ math:{
         display:'<div class="eq">'+expr+' = <span class="qmark">?</span></div>',
         sub:"앞에서부터 차례로 계산해요",
         speak:expr.replace(/＋/g," 더하기 ").replace(/－/g," 빼기 ")+"는 얼마일까요?",
-        hint:"먼저 "+x+"＋"+y+"를 계산하고, 그다음을 계산해요.",
+        hint:"먼저 "+x+"＋"+objP(y)+" 계산하고, 그다음을 계산해요.",
         label:"세 수 계산 "+expr,
         options:numOpts(ans3,lv,0,lim+40)});
     }
@@ -2654,19 +3246,20 @@ english:{
   fruits:function(lv){ return enWordQ("fruits",EN_FRUITS,lv,"과일"); },
   colors:function(lv){
     var c=pick(EN_COLORS), others=sample(EN_COLORS.filter(function(x){return x!==c;}),9);
+    var koName=c.ko.slice(-1)==="색"?c.ko:c.ko+"색"; /* 갈색색이 되지 않게 */
     if(Math.random()<0.5){
       return Q("english","colors","choice","이 색깔은 영어로 무엇일까요?",{
         display:'<div style="width:170px;height:170px;border-radius:50%;background:'+c.hex+';margin:0 auto;box-shadow:var(--shadow-sm)"></div>',
-        sub:lv<=3?c.ko+"색이에요":"",
+        sub:lv<=3?koName+"이에요":"",
         speak:"이 색깔은 영어로 무엇일까요?",
-        hint:c.ko+"색은 영어로 "+c.w+"예요.",
+        hint:koName+"은 영어로 "+c.w+"예요.",
         label:"색깔 "+c.w,
         options:makeOpts({label:c.w},others.map(function(o){return{label:o.w};}),lv)});
     }
     return Q("english","colors","choice","‘"+c.w+"’ 색깔을 찾아요",{
       display:'<div class="jua" style="font-size:clamp(54px,9vw,80px);text-align:center;color:#f08c3c">'+c.w+'</div>',
       speak:c.w+" 색깔을 찾아요.",
-      hint:c.w+"는 "+c.ko+"색이에요.",
+      hint:c.w+"는 "+koName+"이에요.",
       label:"색깔 "+c.w,
       options:makeOpts({label:"",html:'<span style="display:block;width:84px;height:84px;border-radius:50%;background:'+c.hex+'"></span>'},
         others.map(function(o){return{label:"",html:'<span style="display:block;width:84px;height:84px;border-radius:50%;background:'+o.hex+'"></span>'};}),lv)});
@@ -2811,7 +3404,7 @@ art:{
         '<span class="jua" style="font-size:64px;color:#8f6fd8">?</span></div>'+
         '<div class="jua" style="font-size:30px;text-align:center">'+m[0]+" + "+m[2]+"</div>",
       speak:m[0]+"과 "+m[2]+"을 섞으면 무슨 색이 될까요?",
-      hint:m[0]+"과 "+m[2]+"을 섞으면 "+m[4]+"색이 돼요.",
+      hint:m[0]+"과 "+m[2]+"을 섞으면 "+m[4]+(m[4].slice(-1)==="색"?"이 돼요.":"색이 돼요."),
       label:"색 섞기: "+m[0]+"+"+m[2],
       options:makeOpts({label:m[4],html:circle(m[5],72),sub:m[4]},
         ds.map(function(c){ return {label:c[0],html:circle(c[1],72),sub:c[0]}; }),lv)});
@@ -2834,7 +3427,7 @@ story:{
     return Q("story","opposite","choice","‘"+word+"’의 반대말은?",{
       display:'<div class="jua" style="font-size:clamp(54px,9vw,82px);text-align:center;color:#e64980">'+word+'</div>',
       speak:word+"의 반대말을 찾아요.",
-      hint:"‘"+word+"’와 정반대인 말을 생각해 봐요.",
+      hint:"‘"+word+"’"+(batchimOf(word)?"과":"와")+" 정반대인 말을 생각해 봐요.",
       label:"반대말 "+word,
       options:makeOpts({label:ans},sample(ds,9).map(function(d){return{label:d};}),lv)});
   },
@@ -2859,9 +3452,9 @@ story:{
     return Q("story","chain","choice","끝말잇기! 다음에 올 말은?",{
       display:'<div class="jua" style="font-size:clamp(48px,8.5vw,76px);text-align:center;color:#e64980">'+
         c.w+' → <span style="color:#b06a2c">?</span></div>',
-      sub:"‘"+c.w[c.w.length-1]+"’로 시작하는 말을 찾아요",
-      speak:c.w+". "+c.w[c.w.length-1]+"로 시작하는 말을 찾아요.",
-      hint:"마지막 글자 ‘"+c.w[c.w.length-1]+"’로 시작하는 말이에요.",
+      sub:"‘"+c.w[c.w.length-1]+"’"+dirParticle(c.w[c.w.length-1])+" 시작하는 말을 찾아요",
+      speak:c.w+". "+c.w[c.w.length-1]+" 소리로 시작하는 단어를 찾아요.",
+      hint:"마지막 글자 ‘"+c.w[c.w.length-1]+"’ 소리로 시작해요.",
       label:"끝말잇기 "+c.w,
       options:makeOpts({label:c.next},c.ds.map(function(d){return{label:d};}),lv)});
   },
@@ -2904,9 +3497,9 @@ science:{
   recycle:function(lv){
     var bins=[
       {label:"종이",emoji:"📄",items:[["📰","신문"],["📦","상자"],["📚","책"],["🧻","휴지심"]]},
-      {label:"플라스틱",emoji:"🧴",items:[["🧴","세제통"],["🥤","플라스틱 컵"],["페트병",""],["🪥","칫솔"]]},
-      {label:"캔",emoji:"🥫",items:[["🥫","통조림캔"],["음료캔",""],["참치캔",""]]},
-      {label:"유리",emoji:"🍾",items:[["🍾","유리병"],["🫙","잼병"],["향수병",""]]}];
+      {label:"플라스틱",emoji:"🧴",items:[["🧴","세제통"],["🥤","플라스틱 컵"],["🍶","페트병"],["🪥","칫솔"]]},
+      {label:"캔",emoji:"🥫",items:[["🥫","통조림캔"],["🥫","음료캔"],["🥫","참치캔"]]},
+      {label:"유리",emoji:"🍾",items:[["🍾","유리병"],["🫙","잼병"],["🍾","향수병"]]}];
     var binN=lv<=3?2:lv<=7?3:4, per=lv<=4?2:3;
     var chosen=sample(bins,binN), items=[];
     chosen.forEach(function(b,bi){
@@ -2935,7 +3528,7 @@ life:{
       display:clockSVG(h,m),
       sub:lv<=6?"짧은 바늘이 시, 긴 바늘이 분이에요":"",
       speak:"시계를 보고 몇 시인지 찾아요.",
-      hint:"짧은 바늘은 "+h+"를 가리켜요. 긴 바늘을 살펴봐요.",
+      hint:"짧은 바늘은 "+objP(h)+" 가리켜요. 긴 바늘을 살펴봐요.",
       label:"시계 읽기 "+ans,
       options:makeOpts({label:ans},cands.map(function(c){return{label:c};}),lv)});
   },
@@ -2954,10 +3547,10 @@ life:{
     var di=rand(7), jump=lv>=7?pick([1,1,2,-1]):1;
     var ans=days[((di+jump)%7+7)%7];
     var when=jump===1?"내일":jump===2?"모레":"어제";
-    return Q("life","calendar","choice","오늘이 "+days[di]+"이면 "+when+"은 무슨 요일일까요?",{
+    return Q("life","calendar","choice","오늘이 "+days[di]+"이면 "+topicP(when)+" 무슨 요일일까요?",{
       display:'<div class="big-display">📅</div><div class="jua" style="font-size:clamp(34px,6vw,50px);text-align:center">'+
         days[di]+' → '+when+' ?</div>',
-      speak:"오늘이 "+days[di]+"이면 "+when+"은 무슨 요일일까요?",
+      speak:"오늘이 "+days[di]+"이면 "+topicP(when)+" 무슨 요일일까요?",
       hint:"일월화수목금토, 요일 순서를 떠올려 봐요.",
       label:"요일 순서 "+days[di],
       options:makeOpts({label:ans},days.filter(function(d){return d!==ans;}).map(function(d){return{label:d};}),lv)});
@@ -2975,7 +3568,7 @@ life:{
       .map(function(v){return{label:v+"원"};});
     return Q("life","money","choice","돈이 모두 얼마일까요?",{
       display:'<div class="coin-row">'+html+'</div>',
-      speak:"동전을 세어 모두 얼마인지 찾아요.",
+      speak:"돈을 세어 모두 얼마인지 찾아요.",
       hint:"큰 돈부터 차례로 더해 봐요.",
       label:"돈 세기 "+sum+"원",
       options:makeOpts({label:sum+"원"},ds,lv)});
@@ -3098,7 +3691,7 @@ coding:{
 hanja:{
   meaning:function(lv){
     var pool=hanjaPool(lv), t=pick(pool);
-    var others=sample(pool.filter(function(x){return x!==t;}),9);
+    var others=sample(pool.filter(function(x){return x!==t&&x[1]!==t[1];}),9);
     return Q("hanja","meaning","choice","이 한자의 뜻은 무엇일까요?",{
       display:'<div class="big-letter" style="color:#e8590c">'+t[0]+'</div>',
       sub:lv<=4?"읽는 소리는 ‘"+t[1]+"’예요":"",
@@ -3111,16 +3704,18 @@ hanja:{
   read:function(lv){
     var pool=hanjaPool(lv), t=pick(pool);
     var others=sample(pool.filter(function(x){return x!==t;}),9);
-    return Q("hanja","read","choice","‘"+t[2]+"’을 뜻하는 한자는?",{
+    return Q("hanja","read","choice","‘"+t[2]+"’"+(batchimOf(t[2])?"을":"를")+" 뜻하는 한자는?",{
       display:'<div class="big-display">'+t[3]+'</div>'+
         '<div class="jua" style="font-size:44px;text-align:center">'+t[2]+'</div>',
-      speak:t[2]+"을 뜻하는 한자를 찾아요.",
+      speak:objP(t[2])+" 뜻하는 한자를 찾아요.",
       hint:"읽는 소리는 ‘"+t[1]+"’예요.",
       label:"한자 읽기 "+t[0],
       options:makeOpts({label:t[0]},others.map(function(o){return{label:o[0]};}),lv)});
   },
   match:function(lv){
-    var pool=hanjaPool(lv), pairs=sample(pool,pairCount(lv));
+    var pool=hanjaPool(lv), seenRead={}, uniq=[];
+    shuffle(pool).forEach(function(x){ if(!seenRead[x[1]]){ seenRead[x[1]]=true; uniq.push(x); } });
+    var pairs=uniq.slice(0,pairCount(lv));
     return Q("hanja","match","connect","한자와 뜻을 선으로 이어요",{
       speak:"한자를 눌러 알맞은 뜻까지 선을 그어 이어요.",
       hint:"한자 모양을 천천히 살펴봐요.",
@@ -3129,10 +3724,10 @@ hanja:{
   },
   trace:function(lv){
     var pool=hanjaPool(lv), t=pick(pool);
-    return Q("hanja","trace","trace","한자 ‘"+t[0]+"’를 따라 써 봐요",{
+    return Q("hanja","trace","trace","한자 ‘"+t[0]+"’"+(batchimOf(t[1])?"을":"를")+" 따라 써 봐요",{
       guide:t[0], inkNeed:lv<=3?420:lv<=7?620:820,
       sub:"뜻은 ‘"+t[2]+"’, 읽는 소리는 ‘"+t[1]+"’예요",
-      speak:"한자 "+t[1]+", "+t[2]+"을 따라 써 봐요.",
+      speak:"한자 "+t[1]+", "+objP(t[2])+" 따라 써 봐요.",
       hint:"연한 한자 위에 손가락으로 천천히 그려 봐요.",
       label:"한자 "+t[0]+" 따라 쓰기"});
   },
@@ -3142,14 +3737,14 @@ hanja:{
       return Q("hanja","number","choice","이 한자는 숫자 몇일까요?",{
         display:'<div class="big-letter" style="color:#e8590c">'+t[0]+'</div>',
         speak:"한자 "+t[1]+". 숫자 몇인지 찾아요.",
-        hint:"一二三, 차례로 세어 봐요. ‘"+t[1]+"’은 "+t[2]+"예요.",
+        hint:"일, 이, 삼 차례로 세어 봐요. ‘"+t[1]+"’은 "+t[2]+"예요.",
         label:"숫자 한자 "+t[0],
         options:numOpts(parseInt(t[2],10),lv,1,10)});
     }
     var others=sample(pool.filter(function(x){return x!==t;}),9);
-    return Q("hanja","number","choice","숫자 "+t[2]+"을 한자로 쓰면?",{
+    return Q("hanja","number","choice","숫자 "+objP(t[2])+" 한자로 쓰면?",{
       display:'<div class="big-letter" style="color:#e8590c">'+t[2]+'</div>',
-      speak:"숫자 "+t[2]+"을 한자로 쓰면 무엇일까요?",
+      speak:"숫자 "+objP(t[2])+" 한자로 쓰면 무엇일까요?",
       hint:"읽는 소리는 ‘"+t[1]+"’예요.",
       label:"숫자 한자 "+t[2],
       options:makeOpts({label:t[0]},others.map(function(o){return{label:o[0]};}),lv)});
@@ -3287,6 +3882,13 @@ function beginSession(queue, title, subject, isToday, isRetry){
     isRetry:!!isRetry, starsEarned:0, firstTry:0, combo:0, bestCombo:0, hintStep:0,
     wrongThisSession:[], bySubject:{} };
   view={name:"play"};
+  /* 문제 음성 팩을 미리 받아 첫 안내가 늦지 않게 해요 */
+  var packs={};
+  queue.forEach(function(q){
+    (SUBJECT_VOICE_PACKS[q.subject]||[]).forEach(function(p){ packs[p]=true; });
+  });
+  voicePreload(Object.keys(packs));
+  sndOpen();
   renderQuestion();
 }
 function curQ(){ return session.queue[session.idx]; }
@@ -3368,8 +3970,9 @@ function onWrong(q){
   session.combo=0; updateComboChip();
   sndSoft();
   var stage=$("#stage"); if(stage){ stage.classList.remove("wiggle"); void stage.offsetWidth; stage.classList.add("wiggle"); }
-  showHint(pick(GENTLES)+" "+q.hint);
-  speak(pick(GENTLES));
+  var gentle=pick(GENTLES);
+  showHint(gentle+" "+q.hint);
+  speak(gentle);
   if(session.attempts===1){
     var p=me();
     var exists=p.wrong.some(function(w){ return w.subject===q.subject&&w.act===q.act&&w.label===q.label; });
@@ -3558,8 +4161,9 @@ choice:function(q, body){
   if(lb) lb.onclick=function(){ speak(q.listenWord,"en"); };
   var tb=$("#toneBtn",body);
   if(tb) tb.onclick=function(){
-    if(!store.sound){ toast("효과음 🎵을 켜면 소리가 들려요"); return; }
-    (q.tones||[]).forEach(function(f,i){ beep(f,i*0.5,0.42,"sine",0.16); });
+    if(!store.sound){ toast("소리 🎵를 켜면 소리가 들려요"); return; }
+    bgmDuck((q.tones||[]).length*500+700,0.12);
+    (q.tones||[]).forEach(function(f,i){ beep(f,i*0.5,0.42,"sine",0.11); });
   };
   $all(".opt",body).forEach(function(el){
     el.onclick=function(){
@@ -3688,7 +4292,7 @@ drag:function(q, body){
       zoneEl.classList.add("filled");
       var got=$(".dz-got",zoneEl);
       got.textContent=(got.textContent?got.textContent+" ":"")+it.label;
-      sndTap(); remaining--;
+      sndDrop(); remaining--;
       if(remaining<=0) onCorrect(q);
       return true;
     }
@@ -3829,7 +4433,7 @@ connect:function(q, body){
     drawFinal(leftEl, rightEl);
     leftEl.classList.add("done"); leftEl.classList.remove("sel","hint-glow");
     rightEl.classList.add("done"); rightEl.classList.remove("sel","hint-glow");
-    sndTap(); doneCount++;
+    sndDrop(); doneCount++;
     if(doneCount>=q.pairs.length) onCorrect(q);
   }
   function tryPair(srcSide, srcEl, dstEl){
@@ -3924,7 +4528,7 @@ memory:function(q, body){
       if(open.length===2){
         if(open[0].card.pic===open[1].card.pic){
           open.forEach(function(o){ o.el.classList.add("matched"); });
-          open=[]; matched++; beep(880,0,0.25,"triangle",0.15);
+          open=[]; matched++; sndPop(1+matched*0.08);
           if(matched>=q.pics.length) onCorrect(q);
         }else{
           busy=true;
@@ -4006,9 +4610,15 @@ sudoku:function(q, body){
   }
   function check(){
     for(var r=0;r<4;r++) for(var c=0;c<4;c++) if(state[r][c]<0) return;
+    /* 원래 답과 달라도 한 줄·한 칸에 같은 그림이 없으면 정답이에요 */
     var ok=true;
-    for(var r2=0;r2<4;r2++) for(var c2=0;c2<4;c2++)
-      if(state[r2][c2]!==q.grid[r2][c2]) ok=false;
+    for(var r2=0;r2<4;r2++){
+      var rowSeen={}, colSeen={};
+      for(var c2=0;c2<4;c2++){
+        if(rowSeen[state[r2][c2]]||colSeen[state[c2][r2]]) ok=false;
+        rowSeen[state[r2][c2]]=true; colSeen[state[c2][r2]]=true;
+      }
+    }
     if(ok) onCorrect(q);
     else onWrong(q);
   }
@@ -4168,7 +4778,7 @@ function showFreePlay(){
     '<div class="free-grid">'+
       '<button class="free-card" id="drawBtn" style="background:#ffeef8">'+
         '<span class="f-emoji">🖍️</span><h3>그림판</h3>'+
-        '<p>손가락으로 그리고, 도장을 찍고, 그림을 저장해요</p></button>'+
+        '<p>중장비·로봇·공룡 밑그림을 따라 그리고, 도장도 찍어요</p></button>'+
       '<button class="free-card" id="pianoBtn" style="background:#e7f5ff">'+
         '<span class="f-emoji">🎹</span><h3>피아노</h3>'+
         '<p>도레미 건반을 눌러 동요를 따라 쳐 봐요</p></button>'+
@@ -4178,13 +4788,89 @@ function showFreePlay(){
   $("#pianoBtn").onclick=function(){ sndTap(); showPiano(); };
 }
 
+/* ---------- 그림판 따라 그리기 밑그림 (독창적인 선 그림) ---------- */
+var TRACE_CATS=[
+{id:"heavy",name:"중장비",emoji:"🚜",items:[
+["굴착기","🚜",'<rect x="55" y="232" width="185" height="46" rx="23"/><circle cx="92" cy="255" r="13"/><circle cx="148" cy="255" r="13"/><circle cx="204" cy="255" r="13"/><path d="M82 232v-58h132l22 58z"/><path d="M98 174v-66h66v66z"/><path d="M108 162v-42h44v42z"/><path d="M212 182 L302 92 L348 148"/><path d="M348 148 L322 214"/><path d="M322 214 q48 2 40 42 q-38 12-58-16z"/><circle cx="302" cy="92" r="10"/><circle cx="348" cy="148" r="9"/>'],
+["덤프트럭","🚛",'<path d="M38 104h178l20 104H56z"/><path d="M60 128h150M66 156h156"/><path d="M236 208v-66h52l46 44v22z"/><path d="M250 156h34l30 30h-64z"/><circle cx="98" cy="244" r="33"/><circle cx="98" cy="244" r="13"/><circle cx="292" cy="244" r="33"/><circle cx="292" cy="244" r="13"/><path d="M20 278h360"/>'],
+["크레인","🏗️",'<path d="M62 238h226v-34H62z"/><circle cx="112" cy="252" r="24"/><circle cx="238" cy="252" r="24"/><path d="M288 238v-52h44l28 30v22z"/><path d="M146 204V52M146 52h206M146 84l206-32M146 52L96 204"/><path d="M322 52v88"/><path d="M322 140v22M306 162h32l-16 24z"/><rect x="92" y="168" width="54" height="36"/>'],
+["불도저","🚜",'<rect x="82" y="224" width="196" height="52" rx="26"/><circle cx="122" cy="250" r="14"/><circle cx="180" cy="250" r="14"/><circle cx="238" cy="250" r="14"/><path d="M112 224v-62h138v62z"/><path d="M140 162V92h82v70z"/><path d="M152 150V104h56v46z"/><path d="M306 152q44 58 0 122h-28q30-62 0-122z"/><path d="M250 196h48"/>'],
+["로더","🚜",'<circle cx="112" cy="232" r="44"/><circle cx="112" cy="232" r="17"/><circle cx="298" cy="246" r="31"/><circle cx="298" cy="246" r="12"/><path d="M76 210l22-58h104l52 44 44 14v36H150"/><path d="M128 152V84h74v68z"/><path d="M140 140V96h50v44z"/><path d="M232 150l96 34M250 196l78-12"/><path d="M328 184q44 6 38 52q-42 10-62-22z"/>'],
+["지게차","🚜",'<path d="M62 238v-58h104l34 34v24z"/><path d="M96 180V96h96v84M96 96l-16 84M192 96l16 84"/><circle cx="104" cy="248" r="29"/><circle cx="104" cy="248" r="11"/><circle cx="218" cy="252" r="24"/><circle cx="218" cy="252" r="9"/><path d="M268 268V64M296 268V64M268 96h28M268 150h28"/><path d="M296 238h72M296 254h72v14h-72z"/><rect x="268" y="196" width="28" height="42"/>'],
+["레미콘","🚛",'<ellipse cx="158" cy="150" rx="104" ry="66" transform="rotate(-14 158 150)"/><path d="M92 104q66 44 132 88M70 150q88 10 176-16"/><path d="M262 208v-62h48l42 40v22z"/><path d="M276 160h30l28 28h-58z"/><path d="M52 208h300"/><circle cx="104" cy="244" r="31"/><circle cx="104" cy="244" r="12"/><circle cx="300" cy="244" r="31"/><circle cx="300" cy="244" r="12"/><path d="M48 168l-30 44h44"/>'],
+["롤러","🚜",'<rect x="42" y="196" width="118" height="82" rx="41"/><path d="M160 214h128v64H196"/><circle cx="300" cy="244" r="34"/><circle cx="300" cy="244" r="13"/><path d="M196 214v-84h92v84M182 130h120"/><path d="M212 200v-54h58v54z"/><path d="M160 196l36-22"/>']
+]},
+{id:"robot",name:"로봇",emoji:"🤖",items:[
+["변신 로봇","🤖",'<path d="M200 34l14 30h-28z"/><rect x="158" y="64" width="84" height="66" rx="14"/><circle cx="182" cy="94" r="8" fill="#d8c7ea" stroke="none"/><circle cx="218" cy="94" r="8" fill="#d8c7ea" stroke="none"/><path d="M182 116h36"/><path d="M118 140h164l-18 92H136z"/><circle cx="200" cy="182" r="24"/><path d="M118 146l-52 26 18 62 44-16M282 146l52 26-18 62-44-16"/><circle cx="92" cy="244" r="20"/><circle cx="308" cy="244" r="20"/><path d="M150 232v52M250 232v52M118 284h64M218 284h64"/>'],
+["자동차 로봇","🏎️",'<path d="M162 58h76l10 44H152z"/><circle cx="182" cy="84" r="7" fill="#d8c7ea" stroke="none"/><circle cx="218" cy="84" r="7" fill="#d8c7ea" stroke="none"/><path d="M126 116h148l14 66H112z"/><path d="M150 150h100M200 116v66"/><circle cx="104" cy="140" r="27"/><circle cx="104" cy="140" r="10"/><circle cx="296" cy="140" r="27"/><circle cx="296" cy="140" r="10"/><path d="M126 182l-34 66M274 182l34 66"/><circle cx="88" cy="262" r="24"/><circle cx="312" cy="262" r="24"/><path d="M158 182v78M242 182v78M124 282h68M208 282h68"/>'],
+["비행 로봇","✈️",'<rect x="160" y="52" width="80" height="60" rx="16"/><path d="M160 78h80"/><circle cx="184" cy="92" r="7" fill="#d8c7ea" stroke="none"/><circle cx="216" cy="92" r="7" fill="#d8c7ea" stroke="none"/><path d="M140 124h120l-14 96H154z"/><path d="M140 136L44 92l16 66 84 22M260 136l96-44-16 66-84 22"/><path d="M200 150l16 34h-32z"/><path d="M162 220l-14 58M238 220l14 58M124 284h52M224 284h52"/><path d="M186 220h28l-14 34z"/>'],
+["소방 로봇","🚒",'<path d="M146 76q54-44 108 0l10 22H136z"/><rect x="158" y="98" width="84" height="52" rx="12"/><circle cx="183" cy="122" r="7" fill="#d8c7ea" stroke="none"/><circle cx="217" cy="122" r="7" fill="#d8c7ea" stroke="none"/><path d="M128 162h144l-12 74H140z"/><path d="M200 178v40M182 198h36"/><path d="M128 170l-56 40M72 210q-24 34 8 52M272 170l58-34 18 22-56 38"/><path d="M152 236v46M248 236v46M120 284h64M216 284h64"/>'],
+["경찰 로봇","🚓",'<path d="M152 70h96l8 28H144z"/><circle cx="200" cy="56" r="14"/><rect x="158" y="98" width="84" height="54" rx="12"/><circle cx="183" cy="122" r="7" fill="#d8c7ea" stroke="none"/><circle cx="217" cy="122" r="7" fill="#d8c7ea" stroke="none"/><path d="M124 164h152l-12 72H136z"/><path d="M200 176l7 16 17 2-12 12 3 17-15-9-15 9 3-17-12-12 17-2z"/><path d="M124 172l-50 52M276 172l50 52"/><circle cx="68" cy="234" r="18"/><circle cx="332" cy="234" r="18"/><path d="M152 236v46M248 236v46M120 284h64M216 284h64"/>'],
+["우주 로봇","🚀",'<circle cx="200" cy="92" r="58"/><circle cx="178" cy="88" r="8" fill="#d8c7ea" stroke="none"/><circle cx="222" cy="88" r="8" fill="#d8c7ea" stroke="none"/><path d="M180 116q20 14 40 0"/><path d="M138 156h124l-10 78H148z"/><circle cx="200" cy="192" r="20"/><ellipse cx="200" cy="192" rx="34" ry="10"/><path d="M138 166l-52 34 22 34 40-22M262 166l52 34-22 34-40-22"/><path d="M160 234v48M240 234v48M126 284h68M206 284h68"/>'],
+["고양이 로봇","🐱",'<path d="M150 84l-12-48 48 28M250 84l12-48-48 28"/><circle cx="200" cy="112" r="62"/><circle cx="176" cy="106" r="8" fill="#d8c7ea" stroke="none"/><circle cx="224" cy="106" r="8" fill="#d8c7ea" stroke="none"/><path d="M192 128h16M200 128v10M116 122H78M120 140l-34 12M284 122h38M280 140l34 12"/><path d="M146 182h108l-10 62H156z"/><circle cx="200" cy="206" r="16"/><path d="M146 192l-44 30M254 192l44 30M254 232q62 6 52-52"/><path d="M164 244v38M236 244v38M132 284h64M204 284h64"/>'],
+["합체 로봇","⚔️",'<path d="M200 22l18 40h-36z"/><rect x="156" y="62" width="88" height="62" rx="12"/><path d="M156 88h88"/><circle cx="182" cy="104" r="7" fill="#d8c7ea" stroke="none"/><circle cx="218" cy="104" r="7" fill="#d8c7ea" stroke="none"/><path d="M104 132h192l-22 104H126z"/><path d="M200 148l22 44h-44z"/><path d="M104 140L36 104l8 74 66 26M296 140l68-36-8 74-66 26"/><path d="M330 196l34-72 16 8-26 76z"/><path d="M58 210l-14 62h52l10-58z"/><path d="M152 236v48M248 236v48M116 284h72M212 284h72"/>']
+]},
+{id:"dino",name:"공룡",emoji:"🦖",items:[
+["티라노사우루스","🦖",'<path d="M96 252q-58-8-70-62 44 26 84 22"/><path d="M104 214q-14-84 52-118l66-34q44-16 62 14l-38 24 30 14-52 30q6 58-30 92l10 44h-34l-22-40-30 40H84l24-44z"/><circle cx="238" cy="82" r="7" fill="#d8c7ea" stroke="none"/><path d="M246 100l10 14 10-12 12 12 10-16M168 168l34 22-8 24"/>'],
+["트리케라톱스","🦕",'<path d="M84 236q-40-70 24-112 70-42 150-18l64-34q34 44 4 92l-44 30q-10 44-58 50l-8 36h-34l-14-34h-62l-12 34H60l16-44z"/><path d="M258 106q52-30 74 6-20 44-66 44M300 84l26-44 10 48M262 118l-30-34"/><circle cx="292" cy="132" r="7" fill="#d8c7ea" stroke="none"/>'],
+["스테고사우루스","🦕",'<path d="M52 206q60-62 168-58 84 4 118 44l34 44-52-8q-16 28-58 30l-6 30h-32l-12-30H132l-10 30H90l10-34q-34-8-48-48z"/><path d="M108 156l14-44 30 34M162 140l18-50 32 42M222 138l22-44 28 40M276 150l26-32 20 38"/><circle cx="330" cy="212" r="6" fill="#d8c7ea" stroke="none"/>'],
+["브라키오사우루스","🦕",'<path d="M70 248q-34-40 6-76 44-38 116-34l58-96q14-22 38-14 20 8 10 30l-34 22 6 58q34 34 24 78l-14 62h-34l-12-52H150l-12 52h-34l-10-52q-14 8-24 22z"/><circle cx="282" cy="44" r="6" fill="#d8c7ea" stroke="none"/><path d="M196 138l54-88"/>'],
+["프테라노돈","🦅",'<path d="M200 150L52 62q10 66 62 92l-44 12 78 30M200 150l148-88q-10 66-62 92l44 12-78 30"/><ellipse cx="200" cy="188" rx="30" ry="52"/><path d="M200 140l-8-52 44-30-12 44 54 14-66 18"/><circle cx="208" cy="118" r="6" fill="#d8c7ea" stroke="none"/><path d="M188 238l-16 40M212 238l16 40"/>'],
+["벨로시랩터","🦖",'<path d="M64 150q-38 44-24 96 26-52 70-78"/><path d="M104 176q-6-66 58-92l74-40q36-14 52 12l-44 26 26 16-58 26q2 44-30 70l22 70h-32l-34-58-40 58H66l38-62z"/><circle cx="248" cy="72" r="7" fill="#d8c7ea" stroke="none"/><path d="M162 150l40 16-14 26M196 196l36 8"/>'],
+["안킬로사우루스","🦕",'<path d="M64 222q-8-74 84-96 96-22 168 22l30 34q-18 40-70 48l-8 44h-34l-12-40H140l-12 40H94l-8-40q-16 0-22-12z"/><path d="M64 222l-34 18M30 240q-14-28 16-40 26 16 12 44z"/><path d="M120 146l16-30 24 26M186 132l20-32 26 30M254 140l24-26 20 32"/><circle cx="322" cy="196" r="6" fill="#d8c7ea" stroke="none"/>'],
+["파라사우롤로푸스","🦕",'<path d="M88 252q-52-20-58-76 40 34 82 36"/><path d="M106 216q-16-80 46-116l44-58q-40-26-74-8 44-34 92 2l38 30q30 2 34 28l-40 18q10 62-26 104l12 62h-34l-24-56-34 56H76l32-62z"/><circle cx="252" cy="92" r="7" fill="#d8c7ea" stroke="none"/><path d="M168 164l36 20-10 26"/>']
+]},
+{id:"vehicle",name:"탈것",emoji:"🚗",items:[
+["소방차","🚒",'<path d="M36 226V132h196v94M232 226v-70h56l52 44v26z"/><path d="M248 172h36l34 30h-70z"/><path d="M64 104l168-44 10 26L74 130zM96 96l14 26M140 84l14 26M184 72l14 26"/><circle cx="102" cy="244" r="30"/><circle cx="102" cy="244" r="12"/><circle cx="288" cy="244" r="30"/><circle cx="288" cy="244" r="12"/><path d="M62 168h120M62 196h120"/>'],
+["경찰차","🚓",'<path d="M34 222q4-44 52-52l34-52h124l44 52q62 6 76 30v22z"/><path d="M138 170l28-40h66v40M232 170v-40h52l34 40"/><rect x="168" y="92" width="76" height="26" rx="12"/><circle cx="104" cy="240" r="30"/><circle cx="104" cy="240" r="12"/><circle cx="302" cy="240" r="30"/><circle cx="302" cy="240" r="12"/><path d="M206 196l6 14 15 2-11 10 3 15-13-8-13 8 3-15-11-10 15-2z"/>'],
+["구급차","🚑",'<path d="M36 228V116h214v112M250 228v-64h48l48 40v24z"/><path d="M264 180h32l30 26h-62z"/><path d="M128 140h30v30h30v30h-30v30h-30v-30H98v-30h30z"/><circle cx="102" cy="246" r="29"/><circle cx="102" cy="246" r="11"/><circle cx="296" cy="246" r="29"/><circle cx="296" cy="246" r="11"/>'],
+["버스","🚌",'<rect x="44" y="72" width="312" height="156" rx="28"/><path d="M44 150h312M104 72v78M164 72v78M224 72v78M284 72v78"/><circle cx="112" cy="244" r="30"/><circle cx="112" cy="244" r="12"/><circle cx="292" cy="244" r="30"/><circle cx="292" cy="244" r="12"/><circle cx="76" cy="192" r="10"/><circle cx="324" cy="192" r="10"/>'],
+["기차","🚂",'<path d="M52 238V96h150v142M52 150h150M84 96V64h64v32"/><rect x="76" y="116" width="46" height="40"/><rect x="138" y="116" width="46" height="40"/><path d="M202 238v-84h92l40 44v40z"/><path d="M222 178h56l30 34h-86z"/><circle cx="96" cy="256" r="22"/><circle cx="160" cy="256" r="22"/><circle cx="282" cy="256" r="22"/><path d="M28 280h344M52 238l-24 42M334 238l24 42"/>'],
+["비행기","✈️",'<path d="M36 188q120-44 252-40 62 2 76 22-14 22-76 26-132 8-252-8z"/><path d="M150 168l-54-78h44l62 72M196 196l-44 66h42l52-64"/><path d="M64 176L28 108h38l44 62"/><circle cx="150" cy="180" r="9"/><circle cx="190" cy="178" r="9"/><circle cx="230" cy="176" r="9"/><circle cx="270" cy="176" r="9"/>'],
+["헬리콥터","🚁",'<ellipse cx="176" cy="176" rx="104" ry="64"/><path d="M110 150q30-34 78-26 34 8 40 44H118z"/><path d="M276 160l92-26v30l-88 22M368 112v72M340 148h56"/><path d="M176 112V76M44 64h264M176 64v12"/><path d="M116 238l-14 34M236 238l14 34M72 274h208"/>'],
+["로켓","🚀",'<path d="M200 24q64 70 58 168H142q-6-98 58-168z"/><circle cx="200" cy="116" r="30"/><circle cx="200" cy="116" r="15"/><path d="M142 168l-58 76 62-18M258 168l58 76-62-18"/><path d="M168 192h64l-10 44h-44z"/><path d="M178 236q22 52 44 0-8 34-22 52-14-18-22-52z"/><path d="M84 84l6 16 16 6-16 6-6 16-6-16-16-6 16-6zM316 60l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>'],
+["배","⛵",'<path d="M52 222h296l-44 58H104z"/><path d="M200 222V52M200 64l96 118H200M200 88l-72 94h72"/><path d="M200 52l52 14-52 16"/><path d="M36 292q26-16 52 0t52 0 52 0 52 0 52 0 52 0"/>'],
+["자전거","🚲",'<circle cx="104" cy="228" r="56"/><circle cx="306" cy="228" r="56"/><circle cx="104" cy="228" r="8"/><circle cx="306" cy="228" r="8"/><path d="M104 228l66-92h92l44 92M170 136l38 92h98M208 228l-38-92M262 136l-16-34h-34M170 136l-14-30h-40"/>']
+]},
+{id:"animal",name:"동물",emoji:"🐶",items:[
+["고양이","🐱",'<path d="M128 104l-16-62 62 40M272 104l16-62-62 40"/><circle cx="200" cy="150" r="92"/><circle cx="164" cy="140" r="9" fill="#d8c7ea" stroke="none"/><circle cx="236" cy="140" r="9" fill="#d8c7ea" stroke="none"/><path d="M190 172h20M200 172v12q-8 12-24 4M200 184q8 12 24 4M104 166H56M110 190l-44 16M296 166h48M290 190l44 16"/>'],
+["강아지","🐶",'<path d="M118 92q-52 10-44 84 6 52 52 44l8-88M282 92q52 10 44 84-6 52-52 44l-8-88"/><circle cx="200" cy="146" r="88"/><circle cx="164" cy="136" r="9" fill="#d8c7ea" stroke="none"/><circle cx="236" cy="136" r="9" fill="#d8c7ea" stroke="none"/><ellipse cx="200" cy="178" rx="34" ry="24"/><path d="M186 170h28l-14 16zM200 186v14q-10 14-28 4M200 200q10 14 28 4"/>'],
+["토끼","🐰",'<ellipse cx="152" cy="82" rx="30" ry="70" transform="rotate(-10 152 82)"/><ellipse cx="248" cy="82" rx="30" ry="70" transform="rotate(10 248 82)"/><ellipse cx="152" cy="88" rx="13" ry="44" transform="rotate(-10 152 88)"/><ellipse cx="248" cy="88" rx="13" ry="44" transform="rotate(10 248 88)"/><circle cx="200" cy="198" r="78"/><circle cx="168" cy="188" r="8" fill="#d8c7ea" stroke="none"/><circle cx="232" cy="188" r="8" fill="#d8c7ea" stroke="none"/><path d="M190 214h20l-10 12zM200 226v10M182 236h36v26h-36zM200 236v26"/>'],
+["곰","🐻",'<circle cx="116" cy="92" r="38"/><circle cx="284" cy="92" r="38"/><circle cx="116" cy="92" r="17"/><circle cx="284" cy="92" r="17"/><circle cx="200" cy="166" r="96"/><circle cx="162" cy="150" r="9" fill="#d8c7ea" stroke="none"/><circle cx="238" cy="150" r="9" fill="#d8c7ea" stroke="none"/><ellipse cx="200" cy="198" rx="42" ry="32"/><path d="M184 188h32l-16 18zM200 206v14q-12 14-30 4M200 220q12 14 30 4"/>'],
+["펭귄","🐧",'<ellipse cx="200" cy="156" rx="92" ry="122"/><ellipse cx="200" cy="196" rx="56" ry="76"/><circle cx="166" cy="104" r="9" fill="#d8c7ea" stroke="none"/><circle cx="234" cy="104" r="9" fill="#d8c7ea" stroke="none"/><path d="M176 128h48l-24 26z"/><path d="M112 150q-44 34-30 88 34-20 48-58M288 150q44 34 30 88-34-20-48-58"/><path d="M142 282h52M206 282h52"/>'],
+["여우","🦊",'<path d="M116 116L84 28l84 58M284 116l32-88-84 58"/><path d="M200 286q-96-54-96-142 0-62 96-62t96 62q0 88-96 142z"/><path d="M118 176q40 34 82 34t82-34q-8 76-82 110-74-34-82-110z"/><circle cx="160" cy="148" r="9" fill="#d8c7ea" stroke="none"/><circle cx="240" cy="148" r="9" fill="#d8c7ea" stroke="none"/><path d="M186 224h28l-14 16z"/>'],
+["판다","🐼",'<circle cx="112" cy="88" r="40"/><circle cx="288" cy="88" r="40"/><circle cx="200" cy="164" r="98"/><ellipse cx="152" cy="146" rx="26" ry="34" transform="rotate(-18 152 146)"/><ellipse cx="248" cy="146" rx="26" ry="34" transform="rotate(18 248 146)"/><circle cx="156" cy="148" r="8" fill="#d8c7ea" stroke="none"/><circle cx="244" cy="148" r="8" fill="#d8c7ea" stroke="none"/><path d="M186 196h28l-14 16zM200 212v12q-12 14-30 4M200 224q12 14 30 4"/>'],
+["코끼리","🐘",'<path d="M128 84q-66 22-58 104 6 62 62 70l14-96M272 84q66 22 58 104-6 62-62 70l-14-96"/><circle cx="200" cy="138" r="84"/><path d="M176 188q-6 62 24 84 30-22 24-84"/><circle cx="156" cy="128" r="9" fill="#d8c7ea" stroke="none"/><circle cx="244" cy="128" r="9" fill="#d8c7ea" stroke="none"/><path d="M132 210q-26 34-8 62M268 210q26 34 8 62"/>'],
+["기린","🦒",'<path d="M148 286V150q0-40 34-58l18-44q8-20 34-16 24 6 18 30l-18 30 34 30q14 16-4 30l-40 6q-22 30-22 128z"/><path d="M196 52l-12-30M226 46l2-32"/><circle cx="182" cy="18" r="10"/><circle cx="230" cy="12" r="10"/><circle cx="216" cy="78" r="7" fill="#d8c7ea" stroke="none"/><circle cx="176" cy="170" r="20"/><circle cx="176" cy="226" r="16"/><path d="M148 286h54"/>'],
+["사자","🦁",'<path d="M200 24l24 34 40-18-2 42 44 4-24 36 40 18-38 24 26 36-44 2 8 44-42-16-16 42-26-36-38 24-4-44-44 6 14-42-42-14 30-32-34-28 42-12-16-42 42 12 4-44z"/><circle cx="200" cy="156" r="76"/><circle cx="168" cy="142" r="9" fill="#d8c7ea" stroke="none"/><circle cx="232" cy="142" r="9" fill="#d8c7ea" stroke="none"/><path d="M184 176h32l-16 18zM200 194v14q-12 14-30 4M200 208q12 14 30 4"/>']
+]},
+{id:"etc",name:"이것저것",emoji:"🌈",items:[
+["집","🏠",'<path d="M64 158L200 52l136 106M92 138v132h216V138"/><rect x="172" y="196" width="56" height="74"/><circle cx="216" cy="234" r="5" fill="#d8c7ea" stroke="none"/><rect x="112" y="172" width="42" height="42"/><rect x="246" y="172" width="42" height="42"/><path d="M112 193h42M133 172v42M246 193h42M267 172v42M268 84v-34h40v62"/>'],
+["성","🏰",'<path d="M84 282V116h44V76h34v40h76V76h34v40h44v166z"/><path d="M84 150h232M162 116V76M238 116V76"/><path d="M200 76V34l44 14-44 14"/><path d="M168 282v-66q32-34 64 0v66"/><rect x="104" y="182" width="30" height="44" rx="15"/><rect x="266" y="182" width="30" height="44" rx="15"/>'],
+["무지개","🌈",'<path d="M64 252a136 136 0 0 1 272 0M104 252a96 96 0 0 1 192 0M144 252a56 56 0 0 1 112 0"/><path d="M36 252q-22-34 16-48 10-30 44-24 28-14 46 10 26 4 24 34-2 28-40 28zM234 252q-2-30 24-34 18-24 46-10 34-6 44 24 38 14 16 48z"/>'],
+["케이크","🎂",'<path d="M72 282V190h256v92zM72 226q32 26 64 0t64 0 64 0 64 0"/><path d="M112 190v-52h176v52M112 160q29 22 59 0t58 0 59 0"/><path d="M148 138V96M200 138V88M252 138V96"/><path d="M148 70q14 16 0 26-14-10 0-26zM200 60q14 16 0 28-14-12 0-28zM252 70q14 16 0 26-14-10 0-26z"/><circle cx="128" cy="256" r="9"/><circle cx="200" cy="256" r="9"/><circle cx="272" cy="256" r="9"/>'],
+["아이스크림","🍦",'<path d="M132 150h136l-68 132z"/><path d="M156 196l58 34M244 196l-58 34M176 240l34-20M224 240l-34-20"/><path d="M116 150q-30-52 22-78 4-40 50-44 34-24 62 6 44 0 44 44 36 30 0 72z"/><circle cx="200" cy="34" r="16"/><path d="M200 20q8-14 24-14"/>'],
+["꽃","🌸",'<circle cx="200" cy="108" r="34"/><circle cx="200" cy="108" r="13"/><path d="M200 74q-34-44 0-62 34 18 0 62zM232 88q44-34 62 0-18 34-62 0zM232 128q44 34 62 0-18-34-62 0zM200 142q34 44 0 62-34-18 0-62zM168 128q-44 34-62 0 18-34 62 0zM168 88q-44-34-62 0 18 34 62 0z"/><path d="M200 176v104M200 238q-48 6-66-34 44-8 66 34zM200 252q48 6 66-34-44-8-66 34z"/>'],
+["나무","🌳",'<path d="M188 286v-84h24v84zM196 220l-44-44M204 206l48-52"/><circle cx="200" cy="104" r="72"/><circle cx="128" cy="142" r="46"/><circle cx="272" cy="142" r="46"/><circle cx="166" cy="96" r="11"/><circle cx="232" cy="82" r="11"/><circle cx="206" cy="140" r="11"/><path d="M96 286h208"/>'],
+["유니콘","🦄",'<path d="M132 268q-34-88 22-150l66-52q34-20 58 8l-34 34 42 22q16 14-2 30l-52 16q-8 52-44 92z"/><path d="M222 66L252 8l14 62M154 118l-44-34 10 58 48 22"/><path d="M154 164q-40 44-22 104M188 140q-30 54-12 110"/><circle cx="238" cy="104" r="8" fill="#d8c7ea" stroke="none"/><circle cx="262" cy="146" r="5" fill="#d8c7ea" stroke="none"/>'],
+["고래","🐳",'<path d="M48 196q30-88 140-96 96-6 140 54l34-44q10 62-30 96-64 52-170 40-84-10-114-50z"/><path d="M96 226q70 34 160 22"/><circle cx="118" cy="176" r="8" fill="#d8c7ea" stroke="none"/><path d="M180 104q-6-44-44-58M196 100q4-46 42-62M188 102V44"/><path d="M170 238q10 36-22 50 40 6 58-30"/>'],
+["나비","🦋",'<ellipse cx="200" cy="168" rx="18" ry="72"/><circle cx="200" cy="84" r="24"/><path d="M188 66q-34-44-72-48M212 66q34-44 72-48"/><circle cx="112" cy="16" r="9"/><circle cx="288" cy="16" r="9"/><path d="M184 120Q96 44 58 104q-30 58 62 78 44 10 64-20M216 120q88-76 126-16 30 58-62 78-44 10-64-20"/><path d="M184 196q-84 6-88 58-2 44 58 30 34-10 34-52M216 196q84 6 88 58 2 44-58 30-34-10-34-52"/><circle cx="116" cy="126" r="17"/><circle cx="284" cy="126" r="17"/>']
+]}];
+function traceGuideSVG(inner){
+  return '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+
+    '<g fill="none" stroke="#d3bde8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+inner+'</g></svg>';
+}
+
 function showDraw(){
   var p=me(); if(!p){ showProfiles(); return; }
   view={name:"draw"};
   var colors=["#343a40","#ff5a5a","#ff9e57","#ffd93d","#3dbb96","#4aa3e8","#8f6fd8","#ff8fab","#a96f42"];
   var stamps=["⭐","🌸","❤️","🦋","🌈","🐱"];
   app.innerHTML=topBarHTML(showFreePlay,"🖍️ 그림판")+
-    '<div class="draw-wrap" id="drawWrap"><canvas id="drawCanvas" width="1400" height="900"></canvas></div>'+
+    '<div class="draw-wrap" id="drawWrap"><div class="trace-guide" id="traceGuide"></div>'+
+    '<canvas id="drawCanvas" width="1400" height="900"></canvas>'+
+    '<span class="trace-chip" id="traceChip"><span id="traceChipName"></span>'+
+    '<button id="traceOffBtn" aria-label="밑그림 없애기">✕</button></span></div>'+
     '<div class="draw-tools" id="drawTools">'+
       colors.map(function(c,i){
         return '<button class="color-dot'+(i===1?" sel":"")+'" data-color="'+c+
@@ -4196,13 +4882,13 @@ function showDraw(){
       stamps.map(function(st){
         return '<button class="tool-btn" data-stamp="'+st+'" aria-label="도장 찍기">'+st+'</button>';
       }).join("")+
+      '<button class="tool-btn" id="traceBtn" style="background:#f3efff">🖼️ 밑그림 고르기</button>'+
       '<button class="tool-btn" id="eraserBtn">🧽 지우개</button>'+
       '<button class="tool-btn" id="clearDrawBtn">🗑️ 모두 지우기</button>'+
       '<button class="btn mint small" id="saveDrawBtn">💾 그림 저장</button>'+
     '</div>';
   bindTopBar(showFreePlay);
   var cv=$("#drawCanvas"), ctx=cv.getContext("2d");
-  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,cv.width,cv.height);
   ctx.lineCap="round"; ctx.lineJoin="round";
   var mode="pen", color=colors[1], size=18, stamp=null, drawing=false, last=null, clearArmed=false;
   function pos(e){
@@ -4238,17 +4924,89 @@ function showDraw(){
       setTimeout(function(){ clearArmed=false; btn.textContent="🗑️ 모두 지우기"; },3000);
       return;
     }
-    ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.clearRect(0,0,cv.width,cv.height); /* 밑그림은 남아서 다시 따라 그릴 수 있어요 */
     clearArmed=false; this.textContent="🗑️ 모두 지우기"; sndTap();
   };
+  /* ---------- 따라 그리기 밑그림 ---------- */
+  var traceSel=null; /* {cat, idx, name, emoji, inner} */
+  function setTrace(sel){
+    traceSel=sel;
+    var guide=$("#traceGuide"), chip=$("#traceChip");
+    if(guide) guide.innerHTML=sel?traceGuideSVG(sel.inner):"";
+    if(chip){
+      chip.classList.toggle("show",!!sel);
+      var nm=$("#traceChipName");
+      if(nm) nm.textContent=sel?sel.emoji+" "+sel.name+" 따라 그리기":"";
+    }
+  }
+  $("#traceOffBtn").onclick=function(){ setTrace(null); sndTap(); toast("밑그림을 없앴어요"); };
+  $("#traceBtn").onclick=function(){
+    sndTap();
+    var catId=traceSel?traceSel.cat:"all";
+    var overlay=document.createElement("div");
+    overlay.className="trace-overlay";
+    function renderPanel(){
+      var cats=[{id:"all",name:"전체",emoji:"🌈"}].concat(TRACE_CATS);
+      var items=[];
+      TRACE_CATS.forEach(function(c){
+        if(catId!=="all"&&c.id!==catId) return;
+        c.items.forEach(function(it,i){ items.push({cat:c.id,idx:i,name:it[0],emoji:it[1],inner:it[2]}); });
+      });
+      overlay.innerHTML='<div class="trace-panel" role="dialog" aria-label="밑그림 고르기">'+
+        '<div class="trace-head"><h2>🖼️ 밑그림 고르기</h2>'+
+        '<span class="muted" style="flex:1">옅은 선을 따라 그려 봐요</span>'+
+        '<button class="tool-btn" id="traceNoneBtn">밑그림 없이</button>'+
+        '<button class="icon-btn" id="traceCloseBtn" aria-label="닫기">✕</button></div>'+
+        '<div class="trace-cats">'+cats.map(function(c){
+          return '<button class="tool-btn'+(c.id===catId?" sel":"")+'" data-tcat="'+c.id+'">'+c.emoji+" "+c.name+'</button>';
+        }).join("")+'</div>'+
+        '<div class="trace-scroll"><div class="trace-grid">'+items.map(function(it){
+          var sel=traceSel&&traceSel.cat===it.cat&&traceSel.idx===it.idx;
+          return '<button class="trace-item'+(sel?" sel":"")+'" data-tcat2="'+it.cat+'" data-tidx="'+it.idx+'">'+
+            traceGuideSVG(it.inner)+'<span>'+it.emoji+" "+it.name+'</span></button>';
+        }).join("")+'</div></div></div>';
+      overlay.querySelector("#traceCloseBtn").onclick=close;
+      overlay.querySelector("#traceNoneBtn").onclick=function(){ setTrace(null); sndTap(); close(); };
+      $all("[data-tcat]",overlay).forEach(function(el){
+        el.onclick=function(){ catId=el.getAttribute("data-tcat"); sndTap(); renderPanel(); };
+      });
+      $all(".trace-item",overlay).forEach(function(el){
+        el.onclick=function(){
+          var c=TRACE_CATS.filter(function(x){return x.id===el.getAttribute("data-tcat2");})[0];
+          var i=parseInt(el.getAttribute("data-tidx"),10), it=c.items[i];
+          setTrace({cat:c.id,idx:i,name:it[0],emoji:it[1],inner:it[2]});
+          sndCorrect(); toast(it[1]+" "+it[0]+" 밑그림을 깔았어요. 선을 따라 그려 봐요!");
+          close();
+        };
+      });
+    }
+    function close(){ overlay.remove(); }
+    overlay.addEventListener("pointerdown",function(e){ if(e.target===overlay) close(); });
+    document.body.appendChild(overlay);
+    renderPanel();
+  };
   $("#saveDrawBtn").onclick=function(){
-    try{
-      var a=document.createElement("a");
-      a.href=cv.toDataURL("image/png");
-      a.download="동물마을-그림-"+todayKey()+".png";
-      document.body.appendChild(a); a.click(); a.remove();
-      toast("그림을 저장했어요 💾"); sndCorrect();
-    }catch(e){ toast("이 기기에서는 저장이 안 돼요 🙏"); }
+    /* 흰 종이 + 밑그림 + 내 그림을 합쳐서 저장해요 */
+    var out=document.createElement("canvas"); out.width=cv.width; out.height=cv.height;
+    var octx=out.getContext("2d");
+    octx.fillStyle="#ffffff"; octx.fillRect(0,0,out.width,out.height);
+    function finish(){
+      octx.drawImage(cv,0,0);
+      try{
+        var a=document.createElement("a");
+        a.href=out.toDataURL("image/png");
+        a.download="동물마을-그림-"+todayKey()+".png";
+        document.body.appendChild(a); a.click(); a.remove();
+        toast("그림을 저장했어요 💾"); sndCorrect();
+      }catch(e){ toast("이 기기에서는 저장이 안 돼요 🙏"); }
+    }
+    if(!traceSel){ finish(); return; }
+    var svg=traceGuideSVG(traceSel.inner)
+      .replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" ');
+    var img=new Image();
+    img.onload=function(){ octx.drawImage(img,(out.width-1200)/2,0,1200,900); finish(); };
+    img.onerror=finish;
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
   };
   cv.addEventListener("pointerdown",function(e){
     e.preventDefault();
@@ -4259,7 +5017,8 @@ function showDraw(){
     }
     try{ cv.setPointerCapture(e.pointerId); }catch(err){}
     drawing=true; last=pt;
-    ctx.strokeStyle=mode==="eraser"?"#ffffff":color;
+    ctx.globalCompositeOperation=mode==="eraser"?"destination-out":"source-over";
+    ctx.strokeStyle=color;
     ctx.lineWidth=mode==="eraser"?size*2.4:size;
     ctx.beginPath(); ctx.moveTo(pt.x,pt.y); ctx.lineTo(pt.x+0.1,pt.y+0.1); ctx.stroke();
   });
@@ -4280,10 +5039,34 @@ var PIANO_NOTES=[
   {n:"미",sol:"Mi",f:329.63,c:"#ffd93d"},{n:"파",sol:"Fa",f:349.23,c:"#3dbb96"},
   {n:"솔",sol:"Sol",f:392.00,c:"#4aa3e8"},{n:"라",sol:"La",f:440.00,c:"#8f6fd8"},
   {n:"시",sol:"Si",f:493.88,c:"#ff8fab"},{n:"도",sol:"Do",f:523.25,c:"#ff5a5a"}];
+/* 건반 번호: 0도 1레 2미 3파 4솔 5라 6시 7높은도. 한 옥타브 안에서 칠 수 있는 곡만 골랐어요 */
 var PIANO_SONGS=[
   {name:"⭐ 반짝반짝 작은별",notes:[0,0,4,4,5,5,4,3,3,2,2,1,1,0]},
   {name:"🔔 학교종이 땡땡땡",notes:[4,4,5,5,4,4,2,4,4,2,2,1,4,4,5,5,4,4,2,2,4,1,2,0]},
-  {name:"🐻 곰 세 마리",notes:[0,2,4,4,2,0,2,4,0,2,4,2,1,0]}];
+  {name:"🐻 곰 세 마리",notes:[0,2,4,4,2,0,2,4,0,2,4,2,1,0]},
+  {name:"✈️ 비행기",notes:[2,1,0,1,2,2,2,1,1,1,2,4,4,2,1,0,1,2,2,2,2,1,1,2,1,0]},
+  {name:"🦋 나비야",notes:[4,2,2,3,1,1,0,1,2,3,4,4,4,4,2,2,2,3,1,1,0,2,4,4,2,2,2]},
+  {name:"🐸 개구리 합창",notes:[0,1,2,3,2,1,0,2,3,4,5,4,3,2,0,0,0,0,0,0,0,0,0,1,2,3,2,1,0]},
+  {name:"🚣 배 저어라",notes:[0,0,0,1,2,2,1,2,3,4,7,7,7,4,4,4,2,2,2,0,0,0,4,3,2,1,0]},
+  {name:"🌉 런던 다리",notes:[4,5,4,3,2,3,4,1,2,3,2,3,4,4,5,4,3,2,3,4,1,4,2,0]},
+  {name:"🎼 환희의 송가",notes:[2,2,3,4,4,3,2,1,0,0,1,2,2,1,1,2,2,3,4,4,3,2,1,0,0,1,2,1,0,0]},
+  {name:"🛷 징글벨",notes:[2,2,2,2,2,2,2,4,0,1,2,3,3,3,3,3,2,2,2,2,1,1,2,1,4]},
+  {name:"🌈 도레미 계단",notes:[0,1,2,3,4,5,6,7,6,5,4,3,2,1,0]},
+  {name:"🐰 산토끼",notes:[4,4,5,5,4,4,2,4,4,2,2,1]},
+  {name:"🎂 생일 축하",notes:[0,0,1,0,3,2,0,0,1,0,4,3,0,0,7,5,3,2,1,6,6,5,3,4,3]},
+  {name:"🕷️ 거미가 줄을 타고",notes:[4,0,0,0,1,2,2,2,1,0,1,2,0]},
+  {name:"🐭 세 마리 생쥐",notes:[2,1,0,2,1,0,4,3,2,4,3,2]},
+  {name:"🎺 오 수재나",notes:[0,1,2,4,4,5,4,2,0,1,2,2,1,1,0]},
+  {name:"🐱 모모의 아침 산책",notes:[0,2,4,4,5,4,2,0,1,2,1,0]},
+  {name:"🐰 토토의 깡충깡충",notes:[4,4,7,4,4,5,4,2,4,2,1,0]},
+  {name:"🐻 곰곰의 꿀단지",notes:[0,0,2,4,3,2,1,2,0,2,4,2,0]},
+  {name:"🐧 펭펭의 얼음 미끄럼",notes:[7,6,5,4,5,6,7,7,5,4,2,4,0]},
+  {name:"🦊 여우비의 무지개",notes:[0,1,2,3,4,5,4,3,2,1,2,0]},
+  {name:"🐼 판판의 대나무 숲",notes:[2,4,5,4,2,1,2,4,5,7,5,4,2]},
+  {name:"🚀 별나라 여행",notes:[0,4,7,7,6,5,4,5,2,4,0]},
+  {name:"🌈 무지개 다리",notes:[0,2,4,5,7,5,4,2,3,2,1,0]},
+  {name:"🍓 딸기 케이크",notes:[4,5,4,2,4,5,7,5,4,2,1,2,0]},
+  {name:"🎈 풍선 타고 둥둥",notes:[0,2,2,4,4,5,4,2,1,1,2,0]}];
 function showPiano(){
   var p=me(); if(!p){ showProfiles(); return; }
   ensureProfileShape(p);
@@ -4323,18 +5106,45 @@ function showPiano(){
     var keyEl=$('[data-note="'+song.notes[step]+'"]');
     if(keyEl) keyEl.classList.add("next");
   }
+  var songRow=$(".song-row",app), songDragged=false;
+  if(songRow){
+    songRow.addEventListener("wheel",function(e){
+      if(songRow.scrollWidth>songRow.clientWidth && Math.abs(e.deltaY)>Math.abs(e.deltaX)){
+        songRow.scrollLeft+=e.deltaY; e.preventDefault();
+      }
+    },{passive:false});
+    var dragX=0, dragLeft=0, dragging=false;
+    songRow.addEventListener("pointerdown",function(e){
+      dragging=true; songDragged=false; dragX=e.clientX; dragLeft=songRow.scrollLeft;
+    });
+    songRow.addEventListener("pointermove",function(e){
+      if(!dragging) return;
+      var dx=e.clientX-dragX;
+      if(Math.abs(dx)>7){ songDragged=true; songRow.scrollLeft=dragLeft-dx; }
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+      songRow.addEventListener(ev,function(){ dragging=false; });
+    });
+  }
   $all("[data-song]").forEach(function(el){
     el.onclick=function(){
+      if(songDragged){ songDragged=false; return; } /* 끌어서 넘긴 뒤에는 선택하지 않아요 */
       songIdx=parseInt(el.getAttribute("data-song"),10); step=0; sndTap(); syncSong();
+      if(songRow){ /* 고른 곡이 가운데 오게 줄만 옆으로 밀어요 */
+        var er=el.getBoundingClientRect(), rr=songRow.getBoundingClientRect();
+        var delta=((er.left+er.width/2)-(rr.left+rr.width/2))/(fitScale||1);
+        songRow.scrollTo({left:songRow.scrollLeft+delta,behavior:"smooth"});
+      }
     };
   });
   $all(".piano-key").forEach(function(el){
     el.addEventListener("pointerdown",function(e){
       e.preventDefault();
       var i=parseInt(el.getAttribute("data-note"),10), note=PIANO_NOTES[i];
-      if(!store.sound) toast("효과음 🎵을 켜면 피아노 소리가 들려요");
-      beep(note.f,0,0.85,"triangle",0.22);
-      beep(note.f*2,0,0.4,"sine",0.06);
+      if(!store.sound) toast("소리 🎵를 켜면 피아노 소리가 들려요");
+      bgmDuck(900,0.3);
+      beep(note.f,0,0.9,"triangle",0.13);
+      beep(note.f*2,0,0.4,"sine",0.025);
       el.classList.add("pressed");
       setTimeout(function(){ el.classList.remove("pressed"); },220);
       if(songIdx>=0){
@@ -4361,11 +5171,95 @@ function showPiano(){
 }
 
 function voiceStatusText(){
-  var info=koreanVoiceInfo();
-  if(info.state==="ok") return "🔊 음성 안내 목소리: "+esc(info.name)+" (한국어)";
-  if(info.state==="loading") return "🔊 한국어 목소리를 불러오는 중이에요. 아래 버튼을 눌러 들어보세요.";
-  if(info.state==="missing") return "⚠️ 이 기기에 한국어 목소리가 없어요. 기기 설정에서 한국어 음성을 설치하면 한국말로 들려요.";
-  return "⚠️ 이 기기에서는 음성 안내를 쓸 수 없어요.";
+  return "🔊 음성 안내는 미리 만든 밝은 한국어 음성(MP3)으로 들려줘요. 기기마다 목소리가 달라지지 않아요.";
+}
+/* ---------- 학습 기록 파일 저장·불러오기 ---------- */
+function exportRecords(){
+  var data={app:"animalVillageLearn",version:1,exportedAt:new Date().toISOString(),store:store};
+  try{
+    var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download="동물마을-학습기록-"+todayKey()+".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+    toast("기록 파일을 저장했어요 💾 다른 기기에서 불러올 수 있어요");
+  }catch(e){ toast("이 기기에서는 파일 저장이 안 돼요 🙏"); }
+}
+function cleanImportedProfile(pr){
+  if(!pr||typeof pr!=="object"||typeof pr.name!=="string"||!pr.name.trim()) return null;
+  function obj(v){ return v&&typeof v==="object"&&!Array.isArray(v)?v:{}; }
+  function num(v){ return typeof v==="number"&&isFinite(v)?v:0; }
+  var clean={
+    id:typeof pr.id==="string"&&pr.id?pr.id:"p"+Date.now()+rand(9999),
+    name:pr.name.trim().slice(0,8),
+    char:CHARACTERS.some(function(c){return c.id===pr.char;})?pr.char:"cat",
+    stars:num(pr.stars), totalStars:num(pr.totalStars)||num(pr.stars),
+    stickers:obj(pr.stickers), levels:obj(pr.levels), stats:obj(pr.stats),
+    actStats:obj(pr.actStats), decor:obj(pr.decor), history:obj(pr.history),
+    wrong:Array.isArray(pr.wrong)?pr.wrong.filter(function(w){
+      return w&&SUBJECTS[w.subject]&&typeof w.act==="string";
+    }):[],
+    sessions:num(pr.sessions),
+    created:typeof pr.created==="string"?pr.created:todayKey()
+  };
+  return ensureProfileShape(clean);
+}
+function parseImportedRecords(text){
+  var data=JSON.parse(text);
+  var raw=data&&data.store?data.store:data; /* 예전 형식(스토어만)도 받아요 */
+  if(!raw||!Array.isArray(raw.profiles)||!raw.profiles.length) return null;
+  var profiles=raw.profiles.map(cleanImportedProfile).filter(Boolean);
+  if(!profiles.length) return null;
+  var activeId=profiles.some(function(pr){return pr.id===raw.activeId;})?raw.activeId:profiles[0].id;
+  return {profiles:profiles,activeId:activeId,
+    sound:raw.sound!==false,voice:raw.voice!==false,bgm:raw.bgm!==false,
+    voiceStyle:typeof raw.voiceStyle==="string"?raw.voiceStyle:"cute"};
+}
+/* 홈·첫 화면에서 바로 보이는 기록 저장·불러오기 바 (부모님 화면 안에도 그대로 있어요) */
+function recordBarHTML(prefix){
+  var has=store.profiles.length>0;
+  return '<div class="record-bar">'+
+    '<div class="rb-text"><h3 class="jua">💾 기록 저장 · 불러오기</h3>'+
+    '<p>'+(has
+      ? '기록은 이 기기에만 저장돼요. 파일로 저장해 두면 다른 기기·브라우저에서 불러올 수 있어요.'
+      : '다른 기기에서 하던 기록이 있으면, 저장해 둔 기록 파일을 불러오세요.')+'</p></div>'+
+    (has?'<button class="btn mint small" id="'+prefix+'ExportBtn">📥 기록 파일로 저장</button>':"")+
+    '<button class="btn ghost small" id="'+prefix+'ImportBtn">📤 기록 불러오기</button>'+
+    '<input type="file" id="'+prefix+'ImportFile" accept=".json,application/json" style="display:none">'+
+    '<div class="rb-confirm" id="'+prefix+'ImportConfirm"></div></div>';
+}
+function bindRecordBar(prefix, afterImport){
+  var exb=$("#"+prefix+"ExportBtn");
+  if(exb) exb.onclick=function(){ sndTap(); exportRecords(); };
+  var imb=$("#"+prefix+"ImportBtn"), imf=$("#"+prefix+"ImportFile");
+  if(!imb||!imf) return;
+  imb.onclick=function(){ sndTap(); imf.value=""; imf.click(); };
+  imf.onchange=function(){
+    var file=imf.files&&imf.files[0]; if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      var parsed=null;
+      try{ parsed=parseImportedRecords(String(reader.result||"")); }catch(e){}
+      if(!parsed){ toast("기록 파일을 읽지 못했어요. 동물마을 기록 파일인지 확인해 주세요 🙏"); sndSoft(); return; }
+      var box=$("#"+prefix+"ImportConfirm"); if(!box) return;
+      var names=parsed.profiles.map(function(pr){ return pr.name; }).join(", ");
+      box.innerHTML='<p class="muted" style="margin:4px 0 8px">파일 속 프로필 '+parsed.profiles.length+
+        '개('+esc(names)+')로 지금 기록을 바꿀까요? 지금 이 기기의 기록은 사라져요.</p>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+        '<button class="btn peach small" id="'+prefix+'ImportYesBtn">네, 바꿀래요</button>'+
+        '<button class="btn ghost small" id="'+prefix+'ImportNoBtn">취소</button></div>';
+      fitScreen();
+      $("#"+prefix+"ImportNoBtn").onclick=function(){ box.innerHTML=""; sndTap(); fitScreen(); };
+      $("#"+prefix+"ImportYesBtn").onclick=function(){
+        store=parsed; saveStore(); sndFanfare();
+        toast("기록을 불러왔어요 🎉");
+        afterImport();
+      };
+    };
+    reader.onerror=function(){ toast("기록 파일을 읽지 못했어요 🙏"); };
+    reader.readAsText(file);
+  };
 }
 function showParentGate(){
   var a=6+rand(7), b=5+rand(7);
@@ -4472,10 +5366,18 @@ function showParent(tab){
   }).join("");
   var sections={
     status:
+      '<section class="card"><h3 class="jua" style="font-size:24px;margin-top:0">💾 학습 기록 저장·불러오기</h3>'+
+        '<p class="muted" style="margin-top:0">학습 기록은 이 기기의 브라우저에만 저장돼요. 다른 기기나 브라우저에서 이어서 하려면, 기록을 파일로 저장한 뒤 그 기기에서 불러오세요.</p>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+        '<button class="btn mint small" id="exportBtn">📥 기록 파일로 저장</button>'+
+        '<button class="btn ghost small" id="importBtn">📤 기록 불러오기</button>'+
+        '<input type="file" id="importFile" accept=".json,application/json" style="display:none"></div>'+
+        '<div id="importConfirm"></div></section>'+
       '<section class="card"><h3 class="jua" style="font-size:24px;margin-top:0">과목별 현황</h3>'+bars+
         '<p class="muted" style="margin-bottom:0">틀려도 점수는 깎이지 않아요. 하루 10~15분, 오늘의 학습 12문제면 충분해요. 모든 기록은 이 기기의 브라우저에만 저장돼요.</p></section>'+
       '<section class="card">'+calendarHTML(p)+weekChart+
         '<p class="muted" style="margin-bottom:0">⭐ 표시된 날은 학습한 날이에요. 오늘은 '+todayDone(p)+'문제 풀었어요 · 🔥 '+streakDays(p)+'일 연속 출석 중이에요.</p></section>',
+
     adjust:
       '<section class="card"><h3 class="jua" style="font-size:24px;margin-top:0">난이도 조절 (1~10단계)</h3><div class="parent-level-grid">'+levelControls+'</div></section>'+
       '<section class="card"><h3 class="jua" style="font-size:24px;margin-top:0">아이 프로필</h3>'+profileRows+
@@ -4486,12 +5388,23 @@ function showParent(tab){
       '<section class="card"><h3 class="jua" style="font-size:24px;margin-top:0">🎯 더 연습하면 좋은 활동</h3>'+weakList+
         '<p class="muted" style="margin-bottom:0">오늘의 학습에 어려웠던 활동이 자동으로 먼저 나와요. 소리가 안 나면 🔊 버튼과 기기 볼륨을 확인해 주세요.</p>'+
         '<p class="muted" style="margin:12px 0 8px">'+voiceStatusText()+'</p>'+
-        '<h3 class="jua" style="font-size:22px;margin:14px 0 8px">🎀 목소리 스타일</h3>'+
-        '<div class="parent-tabs" style="margin-bottom:8px">'+Object.keys(VOICE_STYLES).map(function(k){
-          return '<button class="parent-tab'+((store.voiceStyle||"cute")===k?" sel":"")+'" data-voice-style="'+k+'">'+VOICE_STYLES[k].name+'</button>';
-        }).join("")+'</div>'+
-        '<p class="muted" style="margin:0 0 8px">스타일을 누르면 바로 들어볼 수 있어요. 기기에 있는 가장 밝은 한국어 목소리를 골라 써요.</p>'+
-        '<button class="btn ghost small" id="voiceTestBtn">🔊 한국말 음성 들어보기</button></section>'
+        '<h3 class="jua" style="font-size:22px;margin:14px 0 8px">🎀 모모 목소리</h3>'+
+        '<p class="muted" style="margin:0 0 8px">밝고 친근한 동물 친구 목소리로 천천히 읽어 줘요. 아이 이름처럼 미리 만들 수 없는 말만 기기 음성으로 읽어요. 음성 파일 이용 조건은 assets/audio/voice/README.md에 적어 두었어요.</p>'+
+        '<button class="btn ghost small" id="voiceTestBtn">🔊 한국말 음성 들어보기</button>'+
+        '<h3 class="jua" style="font-size:22px;margin:18px 0 8px">🎵 효과음</h3>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+
+          '<button class="btn ghost small" id="sfxToggleBtn">'+(store.sound?"🛎️ 효과음 켜짐":"🔕 효과음 꺼짐")+'</button>'+
+        '</div>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+          '<button class="btn ghost small" data-sfx-test="tap">👆 탭 소리</button>'+
+          '<button class="btn ghost small" data-sfx-test="correct">🎉 정답 소리</button>'+
+          '<button class="btn ghost small" data-sfx-test="soft">💡 아쉬움 소리</button>'+
+          '<button class="btn ghost small" data-sfx-test="fanfare">🏆 축하 소리</button>'+
+        '</div>'+
+        '<p class="muted" style="margin:10px 0 0">버튼·정답·축하 소리는 Kenney(kenney.nl)의 무료 효과음(CC0)을 가져왔어요. 정답과 축하 소리는 누를 때마다 다른 곡조로 울려요.</p>'+
+        '<h3 class="jua" style="font-size:22px;margin:18px 0 8px">🌿 배경음</h3>'+
+        '<button class="btn ghost small" id="bgmToggleBtn">'+(store.bgm!==false?"🌿 배경음 켜짐":"🔕 배경음 꺼짐")+'</button>'+
+        '<p class="muted" style="margin:10px 0 0">잔잔한 오르골 배경음이 작게 흘러요. 음성 안내가 나올 때와 소리를 잘 들어야 하는 문제에서는 자동으로 작아져요. 화면 위쪽 음표 버튼으로도 바로 켜고 끌 수 있어요.</p></section>'
   };
   var tabs=[["status","📊 학습 현황"],["adjust","🎚️ 단계·프로필"],["record","🌱 기록·안내"]];
   app.innerHTML=topBarHTML(showHome,"👨‍👩‍👧 부모님 학습 현황")+
@@ -4515,18 +5428,64 @@ function showParent(tab){
   var vtb=$("#voiceTestBtn"); if(vtb) vtb.onclick=function(){
     store.voice=true; saveStore();
     var vb2=$("#voiceBtn"); if(vb2) vb2.textContent="🔊";
-    speak(voiceStyle().sample);
+    speak(VOICE_SAMPLE);
   };
-  $all("[data-voice-style]").forEach(function(el){
+  var bgb=$("#bgmToggleBtn"); if(bgb) bgb.onclick=function(){
+    store.bgm=!(store.bgm!==false);
+    saveStore();
+    var bb2=$("#bgmBtn");
+    if(bb2){ bb2.className="icon-btn "+(store.bgm?"bgm-on":"bgm-off"); bb2.setAttribute("aria-pressed",store.bgm); }
+    bgb.textContent=store.bgm?"🌿 배경음 켜짐":"🔕 배경음 꺼짐";
+    bgmSync(true); sndToggle();
+    toast(store.bgm?"배경음을 켰어요 🌿":"배경음을 껐어요 🔕");
+  };
+  var sfxb=$("#sfxToggleBtn"); if(sfxb) sfxb.onclick=function(){
+    store.sound=!store.sound; saveStore();
+    sfxb.textContent=store.sound?"🛎️ 효과음 켜짐":"🔕 효과음 꺼짐";
+    sndToggle();
+    toast(store.sound?"효과음을 켰어요 🛎️":"효과음을 껐어요 🔕");
+  };
+  $all("[data-sfx-test]").forEach(function(el){
     el.onclick=function(){
-      store.voiceStyle=el.getAttribute("data-voice-style");
-      store.voice=true; saveStore();
-      var vb3=$("#voiceBtn"); if(vb3) vb3.textContent="🔊";
-      showParent(tab);
-      speak(voiceStyle().sample);
+      store.sound=true; saveStore();
+      var sfxb2=$("#sfxToggleBtn"); if(sfxb2) sfxb2.textContent="🛎️ 효과음 켜짐";
+      var kind=el.getAttribute("data-sfx-test");
+      if(kind==="correct") sndCorrect();
+      else if(kind==="fanfare") sndFanfare();
+      else if(kind==="soft") sndSoft();
+      else sndTap();
     };
   });
   var ab=$("#addBtn"); if(ab) ab.onclick=function(){ sndTap(); showCreateProfile(); };
+  var exb=$("#exportBtn"); if(exb) exb.onclick=function(){ sndTap(); exportRecords(); };
+  var imb=$("#importBtn"), imf=$("#importFile");
+  if(imb&&imf){
+    imb.onclick=function(){ sndTap(); imf.value=""; imf.click(); };
+    imf.onchange=function(){
+      var file=imf.files&&imf.files[0]; if(!file) return;
+      var reader=new FileReader();
+      reader.onload=function(){
+        var parsed=null;
+        try{ parsed=parseImportedRecords(String(reader.result||"")); }catch(e){}
+        if(!parsed){ toast("기록 파일을 읽지 못했어요. 동물마을 기록 파일인지 확인해 주세요 🙏"); sndSoft(); return; }
+        var box=$("#importConfirm"); if(!box) return;
+        var names=parsed.profiles.map(function(pr){ return pr.name; }).join(", ");
+        box.innerHTML='<p class="muted" style="margin:14px 0 8px">파일 속 프로필 '+parsed.profiles.length+
+          '개('+esc(names)+')로 지금 기록을 바꿀까요? 지금 이 기기의 기록은 사라져요.</p>'+
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+          '<button class="btn peach small" id="importYesBtn">네, 바꿀래요</button>'+
+          '<button class="btn ghost small" id="importNoBtn">취소</button></div>';
+        $("#importNoBtn").onclick=function(){ box.innerHTML=""; sndTap(); };
+        $("#importYesBtn").onclick=function(){
+          store=parsed; saveStore(); sndFanfare();
+          toast("기록을 불러왔어요 🎉");
+          showParent("status");
+        };
+      };
+      reader.onerror=function(){ toast("기록 파일을 읽지 못했어요 🙏"); };
+      reader.readAsText(file);
+    };
+  }
   $all("[data-del]").forEach(function(el){
     el.onclick=function(){
       var id=el.getAttribute("data-del");
@@ -4549,6 +5508,11 @@ function showParent(tab){
 if(store.profiles.length && me()) showHome();
 else if(store.profiles.length) showProfiles();
 else showCreateProfile();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
 </script>
 </body>
 </html>
